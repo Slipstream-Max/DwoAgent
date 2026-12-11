@@ -1,0 +1,46 @@
+name: Finalize release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version to publish (x.y.z)
+        required: true
+      notes:
+        description: Optional release notes (Markdown)
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify assets and publish the draft
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $VERSION" >&2; exit 1; }
+          tag="v$VERSION"
+          repo="$GITHUB_REPOSITORY"
+          release=$(gh api "repos/$repo/releases/tags/$tag")
+          draft=$(jq -r .draft <<<"$release")
+          [[ $draft == true ]] || { echo "Release $tag is not a draft." >&2; exit 1; }
+          count=$(jq '[.assets[] | select(.state == "uploaded")] | length' <<<"$release")
+          [[ $count == 10 ]] || {
+            echo "Expected 10 uploaded assets (Windows x2, Linux x2, macOS, each with a checksum), found $count." >&2
+            exit 1
+          }
+          if [[ -n $NOTES ]]; then
+            gh release edit "$tag" --repo "$repo" --notes "$NOTES" --draft=false --latest
+          else
+            gh release edit "$tag" --repo "$repo" --draft=false --latest
+          fi
+          gh api "repos/$repo/releases/tags/$tag" --jq '"Published: \(.html_url) (\(.assets | length) assets)"'

@@ -1,0 +1,230 @@
+name: Release (Windows arm64 + x64)
+
+# Two native runners: Flutter has no cross-arch Windows desktop build, and
+# FLUTTER_HOST_ARCH must match the host. Both publish into the same draft.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (x.y.z)
+        required: true
+      source_ref:
+        description: Source ref to build (tag or commit)
+        required: true
+      build_number:
+        description: Build number (pubspec +N); defaults to the run number
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-windows-v${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_REVISION: 19946f91c8d9de18a4674460d015229cc0b2534f
+  FLUTTER_TAG: 3.50.0-0.3.pre
+  FLUTTER_HOME: C:\flutter
+  PWSH_VERSION: 7.6.6
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+      buildId: ${{ steps.v.outputs.buildId }}
+    steps:
+      - name: Resolve the version and build id
+        id: v
+        shell: bash
+        run: |
+          set -euo pipefail
+          version='${{ inputs.version }}'
+          build='${{ inputs.build_number }}'
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid version: $version" >&2
+            exit 1
+          fi
+          if [ -z "$build" ]; then build='${{ github.run_number }}'; fi
+          if ! [[ "$build" =~ ^[0-9]+$ ]]; then
+            echo "Invalid build number: $build" >&2
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "build=$build"
+            echo "buildId=$(date -u +%Y%m%d)-${{ github.run_number }}"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+          - arch: x64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.SOURCE_REPOSITORY }}
+          ref: ${{ inputs.source_ref }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - name: Pin the app version in pubspec.yaml
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = 'desktop/pubspec.yaml'
+          $text = Get-Content -LiteralPath $path -Raw
+          $pinned = [regex]::Replace(
+            $text,
+            '(?m)^version:\s*\d+\.\d+\.\d+\+\d+\s*$',
+            "version: ${{ needs.prepare.outputs.version }}+${{ needs.prepare.outputs.build }}")
+          if ($pinned -eq $text) { throw 'Could not pin the version in desktop/pubspec.yaml' }
+          Set-Content -LiteralPath $path -Value $pinned -NoNewline
+          Select-String -LiteralPath $path -Pattern '^version:'
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Rust artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend -> target
+          key: ${{ matrix.arch }}
+          cache-on-failure: true
+
+      - name: Install the pinned Flutter SDK
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $flutter = $env:FLUTTER_HOME
+          if (!(Test-Path -LiteralPath $flutter)) {
+            git init $flutter | Out-Null
+            git -C $flutter remote add origin https://github.com/flutter/flutter.git
+            git -C $flutter fetch --depth 1 origin $env:FLUTTER_REVISION
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "Pinned revision $env:FLUTTER_REVISION is unavailable; trying the tag."
+              git -C $flutter fetch --depth 1 origin "refs/tags/$env:FLUTTER_TAG"
+            }
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host 'The pinned tag is unavailable too; falling back to master.'
+              git -C $flutter fetch --depth 1 origin master
+            }
+            if ($LASTEXITCODE -ne 0) { throw 'Could not clone the Flutter SDK.' }
+            git -C $flutter checkout --detach FETCH_HEAD
+            if ($LASTEXITCODE -ne 0) { throw 'Could not check out the Flutter SDK.' }
+            git -C $flutter tag -f $env:FLUTTER_TAG | Out-Null
+          }
+          "$flutter\bin" | Out-File -Append $env:GITHUB_PATH
+
+      - name: Warm up Flutter
+        shell: pwsh
+        env:
+          FLUTTER_HOST_ARCH: ${{ matrix.arch }}
+        run: |
+          $env:PATH = "$env:FLUTTER_HOME\bin;$env:PATH"
+          $version = (flutter --version | Select-Object -First 1)
+          Write-Host $version
+          if ($version -match '0\.0\.0-unknown') {
+            throw 'Flutter reports 0.0.0-unknown: the SDK has no version tag.'
+          }
+          flutter config --no-analytics | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'flutter is not usable.' }
+
+      - name: Fetch the bundled PowerShell runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $directory = 'installer/downloads'
+          $archive = Join-Path $directory "PowerShell-$env:PWSH_VERSION-win-${{ matrix.arch }}.zip"
+          if (!(Test-Path -LiteralPath $archive)) {
+            New-Item -ItemType Directory -Path $directory -Force | Out-Null
+            $url = "https://github.com/PowerShell/PowerShell/releases/download/v$env:PWSH_VERSION/PowerShell-$env:PWSH_VERSION-win-${{ matrix.arch }}.zip"
+            Invoke-WebRequest -Uri $url -OutFile $archive
+          }
+          (Get-FileHash $archive -Algorithm SHA256).Hash
+
+      - name: Install Inno Setup and its Chinese translation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!(Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw 'Could not install Inno Setup.' }
+          }
+          $roots = @(
+            (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6'),
+            (Join-Path $env:ProgramFiles 'Inno Setup 6'),
+            (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6')
+          ) | Where-Object { $_ -and (Test-Path -LiteralPath (Join-Path $_ 'ISCC.exe')) }
+          if (!$roots) { throw 'Inno Setup was not found.' }
+          $url = 'https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/ChineseSimplified.isl'
+          foreach ($root in $roots) {
+            $languages = Join-Path $root 'Languages'
+            New-Item -ItemType Directory -Path $languages -Force | Out-Null
+            $target = Join-Path $languages 'ChineseSimplified.isl'
+            if (!(Test-Path -LiteralPath $target)) { Invoke-WebRequest -Uri $url -OutFile $target }
+            "$root -> $((Get-Item -LiteralPath $target).Length) bytes"
+          }
+
+      - name: Build the backend, the desktop bundle and the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./installer/windows/package.ps1 `
+            -Architecture ${{ matrix.arch }} `
+            -BuildId '${{ needs.prepare.outputs.buildId }}' `
+            -PwshZip (Join-Path $PWD "installer/downloads/PowerShell-$env:PWSH_VERSION-win-${{ matrix.arch }}.zip")
+          Get-ChildItem dist/installer | Select-Object Name, Length
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.arch }}
+          path: dist/installer/DwoAgent-setup-${{ matrix.arch }}-*.exe
+          if-no-files-found: error
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the installers
+        uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+
+      - name: Publish the GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          installers=(installers/DwoAgent-setup-*.exe)
+          [[ ${#installers[@]} == 2 ]] || { echo "Expected two installers, found ${#installers[@]}." >&2; exit 1; }
+          assets=()
+          for installer in "${installers[@]}"; do
+            hash=$(sha256sum "$installer" | awk '{print $1}')
+            printf '%s  %s' "$hash" "$(basename "$installer")" > "$installer.sha256"
+            assets+=("$installer" "$installer.sha256")
+          done
+          bash scripts/publish-release-draft.sh '${{ needs.prepare.outputs.version }}' "${assets[@]}"

@@ -1,0 +1,162 @@
+name: Release (Linux)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (x.y.z)
+        required: true
+      source_ref:
+        description: Source ref to build (tag or commit)
+        required: true
+      build_number:
+        description: Build number; defaults to the run number
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-linux-v${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_REVISION: 19946f91c8d9de18a4674460d015229cc0b2534f
+  FLUTTER_TAG: 3.50.0-0.3.pre
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build_number: ${{ steps.version.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.SOURCE_REPOSITORY }}
+          ref: ${{ inputs.source_ref }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - name: Resolve version and build id
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_BUILD: ${{ inputs.build_number }}
+        run: |
+          set -euo pipefail
+          version=$INPUT_VERSION
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $version" >&2; exit 1; }
+          if [[ -n $INPUT_BUILD ]]; then
+            build_number=$INPUT_BUILD
+          else
+            build_number=$GITHUB_RUN_NUMBER
+          fi
+          [[ $build_number =~ ^[0-9]+$ ]] || { echo "Invalid build number: $build_number" >&2; exit 1; }
+          build_id="$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          {
+            echo "version=$version"
+            echo "build_number=$build_number"
+            echo "build_id=$build_id"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libsecret-1-dev libayatana-appindicator3-dev \
+            libjsoncpp-dev dbus-daemon xvfb
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.arch == 'arm64' && 'aarch64-unknown-linux-gnu' || 'x86_64-unknown-linux-gnu' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend -> target
+          key: linux-${{ matrix.arch }}
+          cache-on-failure: true
+
+      - name: Install the pinned Flutter SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$RUNNER_TEMP/flutter"
+          git init "$sdk"
+          git -C "$sdk" remote add origin https://github.com/flutter/flutter.git
+          git -C "$sdk" fetch --depth 1 origin "$FLUTTER_REVISION"
+          git -C "$sdk" checkout --detach FETCH_HEAD
+          [[ $(git -C "$sdk" rev-parse HEAD) == "$FLUTTER_REVISION" ]]
+          git -C "$sdk" tag "$FLUTTER_TAG"
+          echo "$sdk/bin" >> "$GITHUB_PATH"
+          "$sdk/bin/flutter" config --no-analytics
+          "$sdk/bin/flutter" precache --linux
+
+      - name: Build and package
+        run: bash installer/linux/package.sh '${{ steps.version.outputs.version }}' '${{ steps.version.outputs.build_number }}' '${{ steps.version.outputs.build_id }}' '${{ matrix.arch }}'
+
+      - name: Install and launch package under Xvfb
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="dist/installer/DwoAgent-${{ steps.version.outputs.version }}-linux-${{ matrix.arch }}.deb"
+          sudo apt-get install -y "$PWD/$package"
+          test -x /opt/dwo/dwo_desktop
+          test -x /opt/dwo/backend/dwo
+          test -x /opt/dwo/backend/dwo-launcher
+          test -L /usr/bin/dwo
+          test -x /usr/bin/dwo
+          dwo --version
+          test -f /usr/share/applications/dwoagent.desktop
+          set +e
+          DWO_PROFILE="$RUNNER_TEMP/dwo-linux-smoke" timeout --signal=TERM 20s \
+            dbus-run-session -- xvfb-run -a /opt/dwo/dwo_desktop \
+              > "$RUNNER_TEMP/dwo-linux-smoke.log" 2>&1
+          status=$?
+          set -e
+          if [[ $status -ne 124 ]]; then
+            cat "$RUNNER_TEMP/dwo-linux-smoke.log"
+            echo "Desktop smoke test exited unexpectedly with status $status." >&2
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-linux-${{ matrix.arch }}
+          path: dist/installer/DwoAgent-${{ steps.version.outputs.version }}-linux-${{ matrix.arch }}.deb*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-linux-*
+          path: assets
+          merge-multiple: true
+
+      - name: Publish Linux package to the draft GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=(assets/*.deb assets/*.deb.sha256)
+          [[ ${#assets[@]} == 4 ]] || { echo "Expected x64 and ARM64 packages with checksums; found ${#assets[@]} assets." >&2; exit 1; }
+          bash scripts/publish-release-draft.sh '${{ needs.build.outputs.version }}' "${assets[@]}"

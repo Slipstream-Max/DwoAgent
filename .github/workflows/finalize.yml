@@ -30,17 +30,35 @@ jobs:
           [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $VERSION" >&2; exit 1; }
           tag="v$VERSION"
           repo="$GITHUB_REPOSITORY"
-          release=$(gh api "repos/$repo/releases/tags/$tag")
+          title="DwoAgent $VERSION"
+          matches=$(gh api "repos/$repo/releases?per_page=100" |
+            jq -c --arg tag "$tag" --arg title "$title" \
+              '[.[] | select(.tag_name == $tag or (.draft and .name == $title))]')
+          match_count=$(jq 'length' <<<"$matches")
+          [[ $match_count == 1 ]] || {
+            echo "Expected one release for $tag, found $match_count." >&2
+            exit 1
+          }
+          release_id=$(jq -r '.[0].id' <<<"$matches")
+          [[ $release_id =~ ^[0-9]+$ ]] || { echo "Invalid release id." >&2; exit 1; }
+          release=$(gh api "repos/$repo/releases/$release_id")
           draft=$(jq -r .draft <<<"$release")
           [[ $draft == true ]] || { echo "Release $tag is not a draft." >&2; exit 1; }
+          release_tag=$(jq -r .tag_name <<<"$release")
+          [[ $release_tag == "$tag" ]] || { echo "Release $release_id has tag $release_tag, expected $tag." >&2; exit 1; }
           count=$(jq '[.assets[] | select(.state == "uploaded")] | length' <<<"$release")
           [[ $count == 10 ]] || {
             echo "Expected 10 uploaded assets (Windows x2, Linux x2, macOS, each with a checksum), found $count." >&2
             exit 1
           }
           if [[ -n $NOTES ]]; then
-            gh release edit "$tag" --repo "$repo" --notes "$NOTES" --draft=false --latest
+            gh api -X PATCH "repos/$repo/releases/$release_id" \
+              -f tag_name="$tag" -f name="$title" -f body="$NOTES" \
+              -F draft=false -F prerelease=false -f make_latest=true >/dev/null
           else
-            gh release edit "$tag" --repo "$repo" --draft=false --latest
+            gh api -X PATCH "repos/$repo/releases/$release_id" \
+              -f tag_name="$tag" -f name="$title" \
+              -F draft=false -F prerelease=false -f make_latest=true >/dev/null
           fi
-          gh api "repos/$repo/releases/tags/$tag" --jq '"Published: \(.html_url) (\(.assets | length) assets)"'
+          gh api "repos/$repo/releases/$release_id" \
+            --jq '"Published: \(.html_url) (\(.assets | length) assets)"'

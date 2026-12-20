@@ -70,6 +70,9 @@ jobs:
         run: |
           set -euo pipefail
           [[ $(uname -m) == arm64 ]]
+          command -v cmake >/dev/null || brew install cmake
+          command -v protoc >/dev/null || brew install protobuf
+          protoc --version
           sdk="$RUNNER_TEMP/flutter"
           git init "$sdk"
           git -C "$sdk" fetch --depth 1 https://github.com/flutter/flutter.git "$FLUTTER_REVISION"

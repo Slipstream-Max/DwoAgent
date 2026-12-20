@@ -10,11 +10,11 @@
 | macOS | Apple 芯片机型使用 `.dmg` |
 | Linux | Debian 或 Ubuntu 选择 x64 或 ARM64 的 `.deb` |
 | Android | [下载 1.0.18 ARM64 APK](https://github.com/Slipstream-Max/DwoRelease/releases/download/v1.0.18/DwoAgent-1.0.18-android-arm64.apk) |
-| iOS / iPadOS | [安装 TestFlight](https://apps.apple.com/app/testflight/id899247664)，然后打开 DwoAgent 测试邀请 |
+| iOS / iPadOS | [DwoAgent 测试邀请](https://testflight.apple.com/join/2jZuTccJ) · [安装 TestFlight](https://apps.apple.com/app/testflight/id899247664) |
 
 ### iOS 测试
 
-支持 iOS 15 及以上版本。目前需要测试邀请，尚未开放公共链接。实时活动需要 iOS 16.2 或更高版本，灵动岛仅在支持的机型上显示。
+支持 iOS 15 及以上版本。先安装 TestFlight，再用 iPhone 或 iPad 打开上面的测试邀请。Apple 审核通过后可加入，限 10,000 人。实际开放状态以邀请页面为准。实时活动需要 iOS 16.2 或更高版本，灵动岛仅在支持的机型上显示。
 
 ### 第一次连接
 

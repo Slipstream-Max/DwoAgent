@@ -9,7 +9,7 @@
 | Windows | 在发布页选择对应 x64 或 ARM64 的 `.exe` |
 | macOS | Apple 芯片机型使用 `.dmg` |
 | Linux | Debian 或 Ubuntu 选择 x64 或 ARM64 的 `.deb` |
-| Android | [下载 1.0.18 ARM64 APK](https://github.com/Slipstream-Max/DwoRelease/releases/download/v1.0.18/DwoAgent-1.0.18-android-arm64.apk) |
+| Android | [下载 1.0.19 ARM64 APK](https://github.com/Slipstream-Max/DwoRelease/releases/download/v1.0.19/DwoAgent-1.0.19-android-arm64.apk) |
 | iOS / iPadOS | [DwoAgent 测试邀请](https://testflight.apple.com/join/2jZuTccJ) · [安装 TestFlight](https://apps.apple.com/app/testflight/id899247664) |
 
 ### iOS 测试

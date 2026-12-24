@@ -6,7 +6,7 @@
   <a href="https://github.com/Slipstream-Max/DwoRelease/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Slipstream-Max/DwoRelease?label=download&amp;color=376CB8" /></a>
   <a href="backend/README.md"><img alt="Rust runtime" src="https://img.shields.io/badge/runtime-Rust-82542F" /></a>
   <a href="desktop/README.md"><img alt="Flutter client" src="https://img.shields.io/badge/client-Flutter-2378A2" /></a>
-
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-256449" /></a>
 </p>
 <p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
 
@@ -105,3 +105,13 @@ The Rust daemon owns the session and tool processes. Closing a client leaves tha
 Screenshots use sample data. Most detailed engineering notes are in Chinese.
 
 [Build and test](BUILD.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## License and attribution
+
+DwoAgent’s original Rust and Flutter code is available under the [Apache License 2.0](LICENSE), which allows commercial use. When distributing a modified version, include the license, clearly mark the files you changed and keep the applicable attributions from [NOTICE](NOTICE). You can ship a NOTICE file with the installer or include the attributions in the accompanying documentation, source or usual third-party notices screen.
+
+Here is one way to describe a modified version to customers.
+
+> This product is a modified version of DwoAgent, originally developed by Slipstream-Max.
+
+See [third-party notices](THIRD_PARTY_NOTICES.md) for the terms that apply to external code, fonts and other assets.

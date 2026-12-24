@@ -96,3 +96,7 @@ flutter test --no-pub --tags golden --run-skipped test/shell_golden_test.dart
 The main Rust workspace uses `cargo test --workspace`. The optional helper has its own workspace. Use `cargo test --locked --manifest-path connect/Cargo.toml --lib` from `backend`. Flutter separates ordinary tests from pixel comparisons. Run `flutter test` and `flutter test --tags golden --run-skipped` from `desktop`. Review visual differences before updating a baseline.
 
 Tests that validate packaged model presets, skill seeding and OpenUI examples need the corresponding distribution resources at `resources/` beside `backend/` and `desktop/`. The application can be compiled and the quick checks above can run without that pack. Keep locally supplied resources out of source control.
+
+## Distributing a build
+
+Include [LICENSE](LICENSE) and the applicable attributions in [NOTICE](NOTICE) with your distribution. A simple option is to put both files in the installer’s documentation directory. If you modified the source, clearly mark your changes in the affected files and retain the relevant source notices. Review the [third-party notices](THIRD_PARTY_NOTICES.md) and the licenses of the components you ship, including the optional connection helper.

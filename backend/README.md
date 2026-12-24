@@ -127,3 +127,5 @@ cargo test --workspace
 ~~~
 
 Windows ARM64 请在 Visual Studio Developer PowerShell 中运行以上命令。
+
+[Apache-2.0](../LICENSE) · [项目署名](../NOTICE) · [第三方声明](../THIRD_PARTY_NOTICES.md)

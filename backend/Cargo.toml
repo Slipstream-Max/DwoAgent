@@ -44,7 +44,7 @@ edition = "2024"
 rust-version = "1.95"
 authors = ["Slipstream-Max"]
 repository = "https://github.com/Slipstream-Max/DwoAgent"
-license = "LicenseRef-Proprietary"
+license = "Apache-2.0"
 publish = false
 
 [workspace.dependencies]

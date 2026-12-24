@@ -88,3 +88,5 @@ flutter run -d windows   # 或 macos / linux
 ## 文档导航
 
 完整文档目录见 [docs/README.md](docs/README.md)。
+
+[Apache-2.0](../LICENSE) · [项目署名](../NOTICE) · [第三方声明](../THIRD_PARTY_NOTICES.md)

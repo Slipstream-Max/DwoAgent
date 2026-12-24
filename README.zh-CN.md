@@ -6,7 +6,7 @@
   <a href="https://github.com/Slipstream-Max/DwoRelease/releases/latest"><img alt="下载最新版本" src="https://img.shields.io/github/v/release/Slipstream-Max/DwoRelease?label=download&amp;color=376CB8" /></a>
   <a href="backend/README.md"><img alt="Rust 后端" src="https://img.shields.io/badge/runtime-Rust-82542F" /></a>
   <a href="desktop/README.md"><img alt="Flutter 客户端" src="https://img.shields.io/badge/client-Flutter-2378A2" /></a>
-
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-256449" /></a>
 </p>
 <p align="center"><a href="README.md">English</a> · <b>简体中文</b></p>
 
@@ -105,3 +105,13 @@ dwo session list
 截图来自客户端使用示例数据时的界面。
 
 [构建与测试](BUILD.md) · [参与贡献](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
+
+## 许可与署名
+
+DwoAgent 自有的 Rust 后端和 Flutter 客户端代码采用 [Apache-2.0](LICENSE)，允许商用。分发改版时，请附上许可证，在修改过的文件中显著标明修改，并保留 [NOTICE](NOTICE) 中适用的署名。可以把 NOTICE 文件放进安装包，也可以把署名放在随附文档、源码或产品通常展示第三方声明的位置。
+
+向客户介绍改版来源时，可以这样写。
+
+> 本产品基于 Slipstream-Max 开发的 DwoAgent（赤铎）修改而来。
+
+第三方代码、字体和其他素材的授权见[第三方声明](THIRD_PARTY_NOTICES.md)。

@@ -4,9 +4,11 @@ Project licensing covers the project's own contributions. Dependencies, fonts, t
 
 ## Runtime and prompts
 
-The [Persistent prompt](backend/crates/dwo-agent-service/prompts/persistent.md) and related [budget handling](backend/crates/dwo-agent-service/src/persistent.rs) adapt the `persistent_instructions` and `persistent_turn_budget` entries in [OpenAI Codex, rust-v0.179.0](https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/models-manager/models.json). Copyright 2025 OpenAI. The original is distributed under the [Apache License 2.0](desktop/assets/licenses/X-ASR-Apache-2.0.txt).
+The [Persistent prompt](backend/crates/dwo-agent-service/prompts/persistent.md) and related [budget handling](backend/crates/dwo-agent-service/src/persistent.rs) adapt the `persistent_instructions` and `persistent_turn_budget` entries in [OpenAI Codex, rust-v0.179.0](https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/models-manager/models.json). Copyright 2025 OpenAI. See the [Apache License 2.0](LICENSE) and the attribution in [NOTICE](NOTICE).
 
 DwoAgent adapts these instructions to session-level mode changes, periodic time reminders, clock queries through the shell, the `rest` tool, task schedules and progress reporting.
+
+The Windows pseudoconsole helper includes [code from WezTerm](backend/crates/dwo-pty/src/win/procthreadattr.rs). Its MIT license and Wez Furlong’s copyright notice appear at the top of that file.
 
 ## Client and connection helper
 

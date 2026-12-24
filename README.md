@@ -18,7 +18,8 @@
 <h2 align="center">Tiny. Always-on. Connected everywhere.</h2>
 
 <p align="center">
-  Open source under Apache-2.0. At its core, DwoAgent is a <strong>~6–10 MB native Rust daemon</strong> with a disciplined minimalist toolset — built to stay running 24/7 with near-zero overhead. Reach your host from <strong>6 mainstream IMs, built-in remote tunnels, LAN/encrypted WebSocket, mobile apps, or ACP editors</strong>, then orchestrate work in a Flutter workspace with <strong>automation timelines, arbitrary split/pop-out/mini/free windows, and live Generative UI</strong>.
+  I wanted an agent I could leave running on my computer. It had to be small, fast, and ready whenever I needed it, with everything I use day to day. I tried what was out there, but something always felt missing.<br />
+  So I built DwoAgent.
 </p>
 
 <h3 align="center">
@@ -59,7 +60,7 @@ Everything — daemon, agent loop, SQLite store, and tool engine — compiles in
 
 ### Minimalist, Disciplined Toolset
 
-Instead of stuffing dozens of brittle single-purpose tools into every prompt, DwoAgent builds on a clean, battle-tested primitive set: interactive &amp; detached shells (`run_task` / `manage_task` with 0s user-steer &amp; auto-wake), batch `read_file`, structured multi-file `file_edit` (with stale-read guard), `todo`, unified `rest`, `genui_page`, plus parallel `run_subagent` (5 minimal tools) &amp; peer `a2a`. Everything else extends cleanly via hot-reloaded **Skills** and CLI commands — the foundation behind our **92.0% Arena pass rate &amp; #1 speed**.
+Instead of stuffing dozens of brittle single-purpose tools into every prompt, DwoAgent builds on a clean, battle-tested primitive set: interactive &amp; detached shells (`run_task` / `manage_task` with 0s user-steer &amp; auto-wake), batch `read_file`, structured multi-file `file_edit` (with stale-read guard), `todo`, unified `rest`, `genui_page`, plus parallel `run_subagent` (5 minimal tools) &amp; peer `a2a`. Everything else extends cleanly via hot-reloaded **Skills** and CLI commands.
 
 [Tools Reference](backend/docs/tools.md) · [Prompt &amp; Skills →](backend/docs/resources.md)
 
@@ -149,19 +150,21 @@ Turn any agent answer into a live native interface — real-time CPU/GPU curves,
 
 ## Benchmark
 
-Lean native Rust execution + a disciplined minimalist toolset + prefix-cache-friendly architecture pay off directly in real agent evals.
+DwoAgent v1.0.17 is a community entry on the **[FrontierHarness Arena leaderboard for DeepSeek-V4.1-Flash-1017](https://arena.frontierharness.org/deepseek-v4.1-flash-1017/)**. We ran 25 engineering tasks four times each with reasoning effort set to `max`, for 100 trials on `frontier-harness-eval-lite@v1.0.0`. [See the review of our submission](https://github.com/frontier-harness-eval/arena/issues/82#issuecomment-7850579611).
 
-On the **[FrontierHarness Arena · DeepSeek-V4.1-Flash-1017 leaderboard](https://arena.frontierharness.org/deepseek-v4.1-flash-1017/)** (`frontier-harness-eval-lite@v1.0.0`, 25 tasks × 4 attempts = 100 trials, `max` reasoning effort, verified in [Arena #82](https://github.com/frontier-harness-eval/arena/issues/82#issuecomment-7850579611)):
-
-- **92.0% Pass Rate (92 / 100)** — **#1** compared against all 22 official mainstream harnesses on the board (excluding other community submissions).
-- **11m 36s Avg Time / Task (12m 37s / Pass)** — **#1 fastest** compared against all 22 official harnesses (**~21% faster** than the fastest official harness ZCode, and **~44% faster per pass** than OpenCode v2 and Claude Code).
-- **\$0.060 Avg Cost / Task (\$0.065 / Pass)** — right on the cost–quality Pareto frontier.
+- **92.0% pass rate** (92/100). OpenCode v2 had the highest pass rate among the 22 official harnesses at 89.0%.
+- **11m 36s per task** on average, about 21% less time than ZCode (14m 44s), the fastest official harness. Time per pass was 12m 37s.
+- **\$0.060 per task** and \$0.065 per pass on average.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="media/arena-en-dark.png" />
-    <img src="media/arena-en-light.png" width="900" alt="DwoAgent and four official harnesses on Arena. DwoAgent passed 92 trials in an average of 11 minutes 36 seconds per trial" />
-  </picture>
+  <a href="https://arena.frontierharness.org/deepseek-v4.1-flash-1017/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="media/frontierharness-speed-dark.png" />
+      <img src="media/frontierharness-speed-light.png" width="900" alt="FrontierHarness Arena speed plot for DeepSeek V4.1 Flash 1017. DwoAgent passed 92% of trials and averaged 11 minutes 36 seconds per task." />
+    </picture>
+  </a>
+  <br />
+  <sub>The <a href="https://arena.frontierharness.org/deepseek-v4.1-flash-1017/">FrontierHarness Arena</a> Speed chart shows all 37 entries, with DwoAgent highlighted.</sub>
 </p>
 
 | Harness | Pass Rate | Avg Time / Task | Time / Pass | Avg Cost / Task |
@@ -177,7 +180,7 @@ On the **[FrontierHarness Arena · DeepSeek-V4.1-Flash-1017 leaderboard](https:/
 | Hermes Agent | 81.0% (81/100) | 17m 59s | 22m 12s | \$0.100 |
 | Codex CLI | 80.0% (80/100) | 20m 57s | 26m 11s | \$0.046 |
 
-<sub>Numbers from <a href="https://arena.frontierharness.org/deepseek-v4.1-flash-1017/">FrontierHarness Arena</a> (`lite.json`), for DeepSeek-V4.1-Flash-1017. The chart shows DwoAgent and the four highest-scoring official harnesses. The table includes additional official results. Visit the live leaderboard to inspect all 37 entries and per-task traces.</sub>
+<sub>This selection from <a href="https://arena.frontierharness.org/data/lite.json">the Arena dataset</a> compares DwoAgent with a subset of the official harnesses.</sub>
 
 ---
 
@@ -271,7 +274,7 @@ Want to build from source, run tests, or embed the Rust runtime? See **[BUILD.md
 
 [Build &amp; Test](BUILD.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-Party Notices](THIRD_PARTY_NOTICES.md)
 
-<sub>Screenshots come from the Flutter client with sample sessions and data. The benchmark chart uses the Arena results linked above. Most detailed engineering notes in `docs/` are written in Chinese.</sub>
+<sub>Product screenshots use the Flutter client with sample sessions and data. The benchmark chart comes from FrontierHarness Arena. Most detailed engineering notes in `docs/` are written in Chinese.</sub>
 
 ---
 

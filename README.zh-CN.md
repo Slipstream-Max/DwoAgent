@@ -18,7 +18,8 @@
 <h2 align="center">令有所达，事有所成</h2>
 
 <p align="center">
-  Apache-2.0 开源。赤铎的本质是一个<strong>极小、轻量常驻（~6–10 MB）、高性能的原生 Rust Agent 核心</strong>，配合<strong>克制简约的工具设计</strong>与<strong>无限互联架构</strong>（六大主流 IM、内置远程隧道、局域网加密 WebSocket、移动端与 ACP）；上层搭配 Flutter 跨平台工作台，提供<strong>规划任务与甘特时间线、分屏 / 独立窗 / 桌面小窗 / 自由窗以及实时生成 UI（GenUI）</strong>。
+  一直想要一个能常驻在设备上的 Agent——体积小、性能好、功能完整，随叫随到。可看了一圈现成的，总觉得差点意思。<br />
+  于是就有了赤铎。
 </p>
 
 <h3 align="center">
@@ -59,7 +60,7 @@
 
 ### 简约克制的工具设计
 
-拒绝把几十个脆弱臃肿的专用工具塞进上下文。赤铎围绕极简高可靠原语构建：交互与后台 Shell（`run_task` / `manage_task`，支持 0 秒插话后台化与退出自动唤醒）、批量 `read_file`、带乐观脏读保护的结构化 `file_edit`、`todo`、统一多路等待 `rest`、`genui_page`，以及并发子 Agent（仅暴露最小 5 项工具）与根会话 `a2a`。其余能力通过热加载 **Skills** 与外部命令按需扩展——这也是 **Arena 92.0% 通过率与速度第 1** 的根本底座。
+拒绝把几十个脆弱臃肿的专用工具塞进上下文。赤铎围绕极简高可靠原语构建：交互与后台 Shell（`run_task` / `manage_task`，支持 0 秒插话后台化与退出自动唤醒）、批量 `read_file`、带乐观脏读保护的结构化 `file_edit`、`todo`、统一多路等待 `rest`、`genui_page`，以及并发子 Agent（仅暴露最小 5 项工具）与根会话 `a2a`。其余能力通过热加载 **Skills** 与外部命令按需扩展。
 
 [工具说明](backend/docs/tools.md) · [Prompt 与 Skills →](backend/docs/resources.md)
 
@@ -149,19 +150,21 @@
 
 ## Benchmark 评测表现
 
-极简高效的 Rust 运行时 + 克制工具集 + 后台预压缩与前缀缓存友好设计，直接转化为硬核评测成绩。
+DwoAgent v1.0.17 以社区项目身份参加了 **[FrontierHarness Arena · DeepSeek-V4.1-Flash-1017 评测](https://arena.frontierharness.org/deepseek-v4.1-flash-1017/)**。评测使用 `frontier-harness-eval-lite@v1.0.0`，推理强度设为 `max`，25 道工程题各跑 4 次，共 100 次。[查看核验记录](https://github.com/frontier-harness-eval/arena/issues/82#issuecomment-7850579611)
 
-在 **[FrontierHarness Arena · DeepSeek-V4.1-Flash-1017 榜单](https://arena.frontierharness.org/deepseek-v4.1-flash-1017/)**（`frontier-harness-eval-lite@v1.0.0`，25 道工程任务 × 每题 4 次 = 100 次计分，推理强度 `max`，核验记录见 [Arena #82](https://github.com/frontier-harness-eval/arena/issues/82#issuecomment-7850579611)）中：
-
-- **92.0% 通过率（92 / 100）**——在排除其他社区提交、对比榜单全部 22 个主流官方 Harness 时位列 **第 1**。
-- **每题平均 11 分 36 秒（每通过 12 分 37 秒）**——对比全部 22 个主流官方 Harness 速度 **第 1**（比最快官方方案 ZCode 快约 **21%**，每通过用时比 OpenCode v2 与 Claude Code 快约 **44%**）。
-- **每题平均成本 \$0.060（每通过 \$0.065）**——稳居成本与通过率的帕累托前沿。
+- **通过率 92.0%**（92/100）。同一榜单的 22 个官方方案中，OpenCode v2 通过率最高，为 89.0%。
+- **每题平均用时 11 分 36 秒**。与官方方案中最快的 ZCode（14 分 44 秒）相比，用时少约 21%。每通过一次平均用时 12 分 37 秒。
+- **每题平均成本 \$0.060**，每通过一次平均成本 \$0.065。
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="media/arena-zh-dark.png" />
-    <img src="media/arena-zh-light.png" width="900" alt="DwoAgent 与四个官方方案的 Arena 结果，DwoAgent 通过 92 次，平均用时 11 分 36 秒" />
-  </picture>
+  <a href="https://arena.frontierharness.org/deepseek-v4.1-flash-1017/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="media/frontierharness-speed-dark.png" />
+      <img src="media/frontierharness-speed-light.png" width="900" alt="FrontierHarness Arena 速度图。DwoAgent 在 DeepSeek V4.1 Flash 1017 上通过率为 92.0%，平均用时 11 分 36 秒。" />
+    </picture>
+  </a>
+  <br />
+  <sub>图源为 <a href="https://arena.frontierharness.org/deepseek-v4.1-flash-1017/">FrontierHarness Arena</a> 的 Speed 视图。图中包含全部 37 组结果，已标出 DwoAgent。</sub>
 </p>
 
 | Harness 方案 | 通过率 | 每题平均用时 | 每通过用时 | 每题平均成本 |
@@ -177,7 +180,7 @@
 | Hermes Agent | 81.0%（81/100） | 17 分 59 秒 | 22 分 12 秒 | \$0.100 |
 | Codex CLI | 80.0%（80/100） | 20 分 57 秒 | 26 分 11 秒 | \$0.046 |
 
-<sub>数据取自 <a href="https://arena.frontierharness.org/deepseek-v4.1-flash-1017/">FrontierHarness Arena</a>（`lite.json`），图中对比 DwoAgent 和通过率最高的四个官方方案，表格列出更多官方方案；完整 37 组方案及每题轨迹可直接访问原榜单查看。</sub>
+<sub>表格节选自 <a href="https://arena.frontierharness.org/data/lite.json">Arena 原始数据</a>，列出 DwoAgent 和部分官方方案。</sub>
 
 ---
 
@@ -271,7 +274,7 @@ dwo session list
 
 [构建与测试](BUILD.md) · [参与贡献](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
-<sub>截图由 Flutter 客户端实际渲染。界面演示使用示例会话和数据，评测图使用上文引用的 Arena 数据。源码可能包含最新安装包尚未发布的功能。</sub>
+<sub>产品截图由 Flutter 客户端使用示例会话和数据渲染。评测图来自 FrontierHarness Arena。源码可能包含最新安装包尚未发布的功能。</sub>
 
 ---
 

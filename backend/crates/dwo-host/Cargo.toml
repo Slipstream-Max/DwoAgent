@@ -1,0 +1,47 @@
+[package]
+name = "dwo-host"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+chrono = { workspace = true, features = ["serde"] }
+chrono-tz.workspace = true
+cron.workspace = true
+dwo-agent-service = { path = "../dwo-agent-service" }
+dwo-channel-api = { path = "../dwo-channel-api" }
+dwo-context = { path = "../dwo-context" }
+dwo-hooks = { path = "../dwo-hooks" }
+dwo-platform = { path = "../dwo-platform" }
+dwo-protocol = { path = "../dwo-protocol" }
+dwo-tools = { path = "../dwo-tools" }
+dwo-connect-api = { path = "../dwo-connect-api" }
+dwo-pty = { path = "../dwo-pty" }
+getrandom.workspace = true
+if-addrs = "0.15"
+indexmap.workspace = true
+notify = "8"
+rcgen = { version = "0.14", default-features = false, features = ["ring"] }
+rusqlite.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde-saphyr.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="28" viewBox="0 0 88 28" role="img" aria-label="Flutter">
+  <title>Flutter</title>
+  <rect x=".5" y=".5" width="87" height="27" rx="6" fill="#222b37" stroke="#414e60"/>
+  <svg x="10" y="6.00" width="16" height="16.00" viewBox="0 0 24 24" fill="#52c5ff">
+    <path d="M14.314 0L2.3 12 6 15.7 21.684.013h-7.357zm.014 11.072L7.857 17.53l6.47 6.47H21.7l-6.46-6.468 6.46-6.46h-7.37z"/>
+  </svg>
+  <text x="31" y="18.5" fill="#f6f8fb" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="13">Flutter</text>
+</svg>

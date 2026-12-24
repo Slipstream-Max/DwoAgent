@@ -1,0 +1,12 @@
+# `golden` 与 `preview` 默认不随日常单元测试运行（skip 挂在 tag 上）：
+# - `flutter test --tags golden --run-skipped` 运行像素基线比对
+# - `flutter test --tags preview --run-skipped` 运行设计预览展板导出
+#
+# 别改回 `exclude_tags: "golden || preview"`：CLI 的 `--tags` / `--exclude-tags`
+# 只会和它取并集，被 exclude 的 tag 再也选不回来 —— `--tags golden` 会跑 0 个
+# 用例，只有临时改这个文件才能跑基线。
+tags:
+  golden:
+    skip: "像素基线默认不跑；跑法：flutter test --tags golden --run-skipped"
+  preview:
+    skip: "预览展板默认不跑；跑法：flutter test --tags preview --run-skipped"

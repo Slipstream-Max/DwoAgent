@@ -1,0 +1,53 @@
+[workspace]
+
+[package]
+name = "dwo-connect"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "MIT"
+
+# Desktop links the rlib only. Mobile build hooks explicitly request
+# cdylib (Android) or staticlib (iOS) with cargo rustc.
+[[bin]]
+name = "dwo-connect"
+path = "src/main.rs"
+required-features = ["host"]
+
+[features]
+default = ["host"]
+host = ["dep:opentunnel", "dep:dwo-connect-api"]
+
+[dependencies]
+dwo-connect-api = { path = "../crates/dwo-connect-api", optional = true }
+anyhow = "1"
+base64 = "0.22"
+easytier = { git = "https://github.com/EasyTier/EasyTier.git", rev = "0d9c52b169dc2112687ddefcf571cd01d383193c", default-features = false, features = ["aes-gcm", "ffi-dataplane"] }
+easytier-core = { git = "https://github.com/EasyTier/EasyTier.git", rev = "0d9c52b169dc2112687ddefcf571cd01d383193c", default-features = false }
+iroh = { version = "1.7", default-features = false, features = ["tls-ring"] }
+opentunnel = { version = "0.7", optional = true }
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "macros", "sync", "io-util", "io-std"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni-sys = "0.3"
+
+[dev-dependencies]
+futures-util = { version = "0.3", features = ["sink"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+tempfile = "3"
+tokio-tungstenite = "0.30"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+opt-level = "z"
+lto = "thin"
+strip = "symbols"
+debug = 0

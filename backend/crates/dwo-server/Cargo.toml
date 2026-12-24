@@ -1,0 +1,36 @@
+[package]
+name = "dwo-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+dwo-agent-service = { path = "../dwo-agent-service" }
+dwo-client = { path = "../dwo-client" }
+dwo-host = { path = "../dwo-host" }
+dwo-protocol = { path = "../dwo-protocol" }
+dwo-connect-api = { path = "../dwo-connect-api" }
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+subtle.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+tokio-tungstenite.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_Security"] }
+
+[dev-dependencies]
+dwo-channel-api = { path = "../dwo-channel-api" }
+dwo-platform = { path = "../dwo-platform" }
+rustls.workspace = true
+tempfile.workspace = true

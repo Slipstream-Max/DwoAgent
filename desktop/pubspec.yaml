@@ -1,0 +1,88 @@
+name: dwo_desktop
+description: "DwoAgent desktop client."
+publish_to: 'none'
+version: 1.0.19+2020
+
+environment:
+  sdk: ^3.13.0-236.0.dev
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  dwo_rpc:
+    path: packages/dwo_rpc
+  dwo_speech:
+    path: packages/dwo_speech
+
+  flutter_math_fork: ^0.7.4
+  flutter_markdown_plus: ^1.0.12
+  openui_lang: 0.20.4
+  flutter_mermaid: ^0.1.0
+  flutter_svg: ^2.3.0
+  camera: ^0.12.2
+  markdown: ^7.3.1
+  re_highlight: ^0.0.3
+  flutter_riverpod: ^3.4.3
+  forui_lucide: ^0.27.0
+  path_provider: ^2.1.5
+  crypto: ^3.0.7
+  ffi: ^2.2.0
+  zxing_lib: ^1.1.4
+  window_manager: ^0.5.2
+  screen_retriever: ^0.2.2
+  file_selector: ^1.1.0
+  pasteboard: ^0.6.2
+  desktop_drop: ^0.8.4
+  url_launcher: ^6.3.3
+  super_sliver_list: 0.4.1
+  flutter_secure_storage: ^11.2.0
+  flutter_secure_storage_windows: ^4.2.2
+  flutter_local_notifications: ^23.0.2
+
+dependency_overrides:
+  # Upstream's default Windows backend is Dart FFI + per-user DPAPI. The
+  # native plugin exists for legacy compatibility and unnecessarily needs ATL.
+  flutter_secure_storage_windows:
+    path: packages/flutter_secure_storage_windows
+  # Upstream src/plugin.cpp includes <atlbase.h> solely for CW2A(..., CP_UTF8);
+  # replace with Win32 WideCharToMultiByte so builds do not require VS ATL.
+  flutter_local_notifications_windows:
+    path: packages/flutter_local_notifications_windows
+
+dev_dependencies:
+  vm_service: ^15.3.0
+  path_provider_platform_interface: ^2.1.2
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true
+  # flutter_mermaid（聊天里的 mermaid 渲染）要求它为 true。
+  uses-material-design: true
+
+  fonts:
+    # 正文（全站统一；仅保留 Regular + Semibold 两档字重以控制包体）。
+    - family: HarmonyOS Sans SC
+      fonts:
+        - asset: assets/fonts/harmonyos_sans_sc/HarmonyOS_SansSC_Regular.ttf
+          weight: 400
+        - asset: assets/fonts/harmonyos_sans_sc/HarmonyOS_SansSC_Semibold.ttf
+          weight: 600
+    # 终端 / Markdown 代码框 / 技术值。
+    - family: Fira Code
+      fonts:
+        - asset: assets/fonts/fira_code/FiraCode-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/fira_code/FiraCode-Medium.ttf
+          weight: 500
+
+  assets:
+    - assets/openui/
+    - assets/images/
+    - assets/licenses/
+    - assets/branding/dwo-bell.svg
+    - assets/branding/dwo-gear-cutout.svg

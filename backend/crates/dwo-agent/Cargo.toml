@@ -1,0 +1,29 @@
+[package]
+name = "dwo-agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "dwo"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+dwo-cli = { path = "../dwo-cli" }
+dwo-channels = { path = "../dwo-channels" }
+dwo-host = { path = "../dwo-host" }
+dwo-client = { path = "../dwo-client" }
+dwo-server = { path = "../dwo-server" }
+rustls.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true

@@ -1,0 +1,42 @@
+[package]
+name = "dwo-channels"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+aes-gcm.workspace = true
+anyhow.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+chrono.workspace = true
+dwo-agent-service = { path = "../dwo-agent-service" }
+dwo-channel-api = { path = "../dwo-channel-api" }
+dwo-context = { path = "../dwo-context" }
+dwo-platform = { path = "../dwo-platform" }
+dwo-protocol = { path = "../dwo-protocol" }
+dwo-tools = { path = "../dwo-tools" }
+futures.workspace = true
+getrandom.workspace = true
+md-5 = "0.10"
+percent-encoding = "2"
+reqwest.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde-saphyr.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+tokio-tungstenite.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+webpki-roots = "1"
+
+[dev-dependencies]
+tempfile.workspace = true

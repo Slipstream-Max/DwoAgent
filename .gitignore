@@ -1,0 +1,25 @@
+# Local build state and test output
+**/target/
+**/build/
+**/.dart_tool/
+**/.tmp/
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules/
+**/__pycache__/
+*.log
+*.sqlite*
+*.pem
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+*.secret
+**/key.properties
+**/local.properties
+/resources/
+desktop/jobs/
+desktop/bench-charts/
+desktop/assets/fonts/harmonyos_sans_sc/

@@ -16,10 +16,18 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            desktop/pubspec.yaml
+          sparse-checkout-cone-mode: false
       - name: Verify assets and publish the draft
         shell: bash
         env:
@@ -28,6 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $VERSION" >&2; exit 1; }
+          [[ $GITHUB_REF == refs/heads/main ]] || { echo "Publish only from main." >&2; exit 1; }
           tag="v$VERSION"
           repo="$GITHUB_REPOSITORY"
           title="DwoAgent $VERSION"
@@ -46,11 +55,10 @@ jobs:
           [[ $draft == true ]] || { echo "Release $tag is not a draft." >&2; exit 1; }
           release_tag=$(jq -r .tag_name <<<"$release")
           [[ $release_tag == "$tag" ]] || { echo "Release $release_id has tag $release_tag, expected $tag." >&2; exit 1; }
-          count=$(jq '[.assets[] | select(.state == "uploaded")] | length' <<<"$release")
-          [[ $count == 10 ]] || {
-            echo "Expected 10 uploaded assets (Windows x2, Linux x2, macOS, each with a checksum), found $count." >&2
-            exit 1
-          }
+          if [[ ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
+          fi
+          python3 scripts/verify-release.py "$release_id" "$VERSION"
           if [[ -n $NOTES ]]; then
             gh api -X PATCH "repos/$repo/releases/$release_id" \
               -f tag_name="$tag" -f name="$title" -f body="$NOTES" \

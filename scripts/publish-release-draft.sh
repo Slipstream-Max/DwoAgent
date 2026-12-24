@@ -42,8 +42,7 @@ find_release() {
 
 release_id=$(find_release)
 if [[ -z $release_id ]]; then
-  # The tag does not exist in this workflow repository yet; GitHub creates it at
-  # the default branch head, so the release source archive stays workflow-only.
+  # The public tag pins the reviewed source snapshot. CI reads private packaging inputs separately.
   if ! release_id=$(gh api -X POST "repos/$repo/releases" \
     -f tag_name="$tag" -f name="$title" -f body="$notes" \
     -F draft=true -F prerelease=false --jq .id); then

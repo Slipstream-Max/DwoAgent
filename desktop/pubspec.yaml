@@ -1,7 +1,7 @@
 name: dwo_desktop
 description: "DwoAgent desktop client."
 publish_to: 'none'
-version: 1.0.19+2020
+version: 1.0.20+2021
 
 environment:
   sdk: ^3.13.0-236.0.dev

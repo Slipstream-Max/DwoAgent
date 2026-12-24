@@ -7,7 +7,7 @@
   <a href="backend/README.md"><img src="https://img.shields.io/badge/Rust%20Core-~6--10%20MB-82542F?style=flat" alt="Rust Core ~6-10 MB" /></a>
   <a href="https://arena.frontierharness.org/deepseek-v4.1-flash-1017/"><img src="https://img.shields.io/badge/FrontierHarness%20Arena-92.0%25%20%7C%2011m%2036s-16A34A?style=flat" alt="FrontierHarness Arena 92.0% pass rate" /></a>
   <a href="desktop/README.md"><img src="https://img.shields.io/badge/Flutter-Desktop%20%26%20Mobile-02569B?style=flat" alt="Flutter Desktop and Mobile" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-256449?style=flat" alt="License: Apache-2.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-256449?style=flat" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-4493F8?style=flat" alt="Supported platforms" />
 </p>
 
@@ -278,12 +278,8 @@ Want to build from source, run tests, or embed the Rust runtime? See **[BUILD.md
 
 ---
 
-## License &amp; Attribution
+## License
 
-DwoAgent’s original Rust and Flutter source code is licensed under the **[Apache License 2.0](LICENSE)**, which permits commercial use, modification, and redistribution. When distributing a modified version, include the license, mark the files you changed, and retain applicable attributions from **[NOTICE](NOTICE)** (for example in the installer’s `NOTICE` file, accompanying documentation, source, or third-party notices screen).
+DwoAgent’s original Rust and Flutter code is available under the [MIT License](LICENSE). You may use it commercially, modify it and redistribute it. Keep the copyright and permission notices in all copies or substantial portions of the software.
 
-Suggested attribution for derivative products:
-
-> This product is a modified version of DwoAgent, originally developed by Slipstream-Max.
-
-See **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** for licenses covering third-party code, fonts, maps, and other assets.
+See [third-party notices](THIRD_PARTY_NOTICES.md) for the terms and credits for third-party code, prompts, fonts and images.

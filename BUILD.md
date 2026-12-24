@@ -99,4 +99,6 @@ Tests that validate packaged model presets, skill seeding and OpenUI examples ne
 
 ## Distributing a build
 
-Include [LICENSE](LICENSE) and the applicable attributions in [NOTICE](NOTICE) with your distribution. A simple option is to put both files in the installer’s documentation directory. If you modified the source, clearly mark your changes in the affected files and retain the relevant source notices. Review the [third-party notices](THIRD_PARTY_NOTICES.md) and the licenses of the components you ship, including the optional connection helper.
+Include the copyright and permission notices from [LICENSE](LICENSE) when shipping DwoAgent or a substantial portion of it. The MIT license covers DwoAgent’s own code.
+
+Keep the [third-party notices](THIRD_PARTY_NOTICES.md) and the relevant licenses with your build. For example, distributions that include the adapted Persistent instructions should include the [Apache License 2.0](backend/licenses/Apache-2.0.txt) and the OpenAI Codex attribution from the notices. Check the terms for any optional components you ship, including the connection helper.

@@ -1,12 +1,21 @@
 # Third-party notices
 
-Project licensing covers the project's own contributions. Dependencies, fonts, third-party logos and bundled data retain their respective terms.
+The [MIT License](LICENSE) covers DwoAgent’s original code. The following materials retain their respective terms.
 
-## Runtime and prompts
+## Persistent instructions
 
-The [Persistent prompt](backend/crates/dwo-agent-service/prompts/persistent.md) and related [budget handling](backend/crates/dwo-agent-service/src/persistent.rs) adapt the `persistent_instructions` and `persistent_turn_budget` entries in [OpenAI Codex, rust-v0.179.0](https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/models-manager/models.json). Copyright 2025 OpenAI. See the [Apache License 2.0](LICENSE) and the attribution in [NOTICE](NOTICE).
+OpenAI Codex<br />
+Copyright 2025 OpenAI
 
-DwoAgent adapts these instructions to session-level mode changes, periodic time reminders, clock queries through the shell, the `rest` tool, task schedules and progress reporting.
+DwoAgent adapts two prompt fields, `persistent_instructions` and `persistent_turn_budget`, from [OpenAI Codex, rust-v0.179.0](https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/models-manager/models.json). See the [upstream attribution](https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/NOTICE) and the [Apache License 2.0](backend/licenses/Apache-2.0.txt).
+
+Slipstream-Max modified the [mode instructions](backend/crates/dwo-agent-service/prompts/persistent.md) and [budget guidance](backend/crates/dwo-agent-service/src/persistent.rs) for DwoAgent’s session controls, periodic reminders, shell clock queries, `rest` tool, task schedules and progress reporting.
+
+## Benchmark images
+
+The README uses the [light](media/frontierharness-speed-light.png) and [dark](media/frontierharness-speed-dark.png) screenshots of the [FrontierHarness Arena](https://arena.frontierharness.org/deepseek-v4.1-flash-1017/) Speed view, captured on 24 December 2026. The chart and the marks it displays belong to their respective owners.
+
+## Windows terminal
 
 The Windows pseudoconsole helper includes [code from WezTerm](backend/crates/dwo-pty/src/win/procthreadattr.rs). Its MIT license and Wez Furlong’s copyright notice appear at the top of that file.
 

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app_shell/android_update.dart';
 import '../../../storage/app_paths.dart';
 import '../../../storage/dwo_storage.dart';
 import '../../../storage/storage_providers.dart';
@@ -75,6 +76,7 @@ class AboutController extends ChangeNotifier {
     UpdateDownloader? downloadUpdate,
     UpdateLauncher? launchUpdate,
     UpdateCleaner? cleanupUpdates,
+    Future<bool> Function()? isUnmetered,
     void Function(int code)? exitProcess,
     this.autoInstallGracePeriod = const Duration(seconds: 5),
   }) : _clock = clock ?? DateTime.now,
@@ -82,6 +84,7 @@ class AboutController extends ChangeNotifier {
        _downloadUpdate = downloadUpdate ?? UpdateInstaller.download,
        _launchUpdate = launchUpdate ?? UpdateInstaller.launch,
        _cleanupUpdates = cleanupUpdates ?? UpdateInstaller.cleanupStalePackages,
+       _isUnmetered = isUnmetered ?? AndroidUpdate.unmetered,
        _exitProcess = exitProcess ?? exit;
 
   static const Duration _autoUpdateRetryCooldown = Duration(hours: 6);
@@ -95,6 +98,7 @@ class AboutController extends ChangeNotifier {
   final UpdateDownloader _downloadUpdate;
   final UpdateLauncher _launchUpdate;
   final UpdateCleaner _cleanupUpdates;
+  final Future<bool> Function() _isUnmetered;
   final void Function(int code) _exitProcess;
   final Duration autoInstallGracePeriod;
 
@@ -118,9 +122,12 @@ class AboutController extends ChangeNotifier {
   AutoUpdateStage autoUpdateStage = AutoUpdateStage.idle;
   File? stagedPackage;
   String? stagedVersion;
+  String? _stagedChecksum;
   int countdownSeconds = 0;
   bool _busy = false;
   String? _deferredVersion;
+  bool _announceAndroidUpdate = false;
+  bool _waitingForNetwork = false;
   final Set<String> _autoAttemptedInSession = <String>{};
   int updateBytesReceived = 0;
   int updateBytesTotal = 0;
@@ -138,16 +145,30 @@ class AboutController extends ChangeNotifier {
       stagedVersion != null &&
       stagedVersion == update.version;
 
+  // AppPaths.installed denotes a bundled desktop daemon. Mobile clients
+  // deliberately don't have one, even when installed from a signed APK.
+  bool _supportsInstallation(AppPaths paths) => cloud.isAndroid
+      ? cloud.arch == 'arm64' && cloud.productVersion != null
+      : paths.installed &&
+            (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+
   bool get canInstallUpdate {
     final paths = _resolvePaths();
     return !installingUpdate &&
-        paths?.installed == true &&
+        paths != null &&
+        _supportsInstallation(paths) &&
         cloud.arch != null &&
+        (!cloud.isAndroid || update.status == CloudStatus.update) &&
         update.download != null &&
         update.sha256 != null &&
-        update.size != null &&
-        (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+        update.size != null;
   }
+
+  bool get showAndroidUpdate =>
+      cloud.isAndroid &&
+      _announceAndroidUpdate &&
+      _deferredVersion != update.version &&
+      canInstallUpdate;
 
   /// Updates whether active agent sessions are running. Silent installation
   /// pauses while busy and automatically resumes once all sessions go idle.
@@ -176,7 +197,8 @@ class AboutController extends ChangeNotifier {
     if (version != null) {
       _deferredVersion = version;
     }
-    if (autoUpdateStage == AutoUpdateStage.countdown ||
+    if (cloud.isAndroid ||
+        autoUpdateStage == AutoUpdateStage.countdown ||
         autoUpdateStage == AutoUpdateStage.waitingForIdle) {
       autoUpdateStage = AutoUpdateStage.deferred;
       _notify();
@@ -190,11 +212,12 @@ class AboutController extends ChangeNotifier {
     }
     _cancelCountdown();
     _deferredVersion = null;
+    _waitingForNetwork = false;
     final targetVersion = update.version;
     final cached = stagedPackage;
     if (cached != null &&
         stagedVersion == targetVersion &&
-        await cached.exists()) {
+        cached.existsSync()) {
       await _applyStagedUpdate(automatic: false);
       return;
     }
@@ -219,6 +242,7 @@ class AboutController extends ChangeNotifier {
       if (_closed) return;
       stagedPackage = package;
       stagedVersion = targetVersion;
+      _stagedChecksum = update.sha256;
     } catch (_) {
       autoUpdateStage = AutoUpdateStage.idle;
       updateBytesReceived = 0;
@@ -239,7 +263,7 @@ class AboutController extends ChangeNotifier {
           UpdateFrequency.values.asNameMap()[await storage.read(
             'about.frequency',
           )] ??
-          UpdateFrequency.weekly;
+          (cloud.isAndroid ? UpdateFrequency.onLaunch : UpdateFrequency.weekly);
       _lastAttempt = _date(await storage.read('about.lastCheck'));
       final attempt = await storage.read('about.autoUpdateAttempt');
       if (attempt is Map) {
@@ -263,7 +287,7 @@ class AboutController extends ChangeNotifier {
     _notify();
   }
 
-  /// Once per Desktop process. Network and disk scanning never gate startup.
+  /// Once per process. Network and disk scanning never gate startup.
   Future<void> start() => _startFuture ??= _start();
 
   Future<void> _start() async {
@@ -271,21 +295,40 @@ class AboutController extends ChangeNotifier {
     await load();
     if (_closed) return;
     final paths = _resolvePaths();
-    if (paths != null && paths.installed) {
-      unawaited(
-        _cleanupUpdates(
-          dataPath: paths.dataPath,
-          installedVersion: cloud.productVersion,
-          keepVersion: stagedVersion,
-        ),
+    if (paths != null && _supportsInstallation(paths)) {
+      // Finish removing stale .part files before starting a fresh download.
+      await _cleanupUpdates(
+        dataPath: paths.dataPath,
+        installedVersion: cloud.productVersion,
+        keepVersion: stagedVersion,
       );
     }
+    if (cloud.isAndroid) return check(manual: false);
     await Future.wait([check(manual: false), _prepareReport(launchedAt)]);
+  }
+
+  /// A resume can come from an installer or permission screen. Don't nag on
+  /// every foreground event. Also pick up a switch back to unmetered data.
+  Future<void> onAndroidResume() async {
+    if (!cloud.isAndroid) return;
+    await start();
+    if (_closed || !autoCheck || installingUpdate) return;
+    final last = _lastAttempt;
+    final now = _clock();
+    if (last == null ||
+        last.isAfter(now) ||
+        now.difference(last) >= _autoUpdateRetryCooldown) {
+      await check(manual: false);
+    } else if (_waitingForNetwork && await _isUnmetered()) {
+      _maybeStartSilentUpdate();
+    }
   }
 
   Future<void> check({bool manual = true}) async {
     await load();
-    if (_closed || update.status == CloudStatus.checking) return;
+    if (_closed || installingUpdate || update.status == CloudStatus.checking) {
+      return;
+    }
     final now = _clock();
     final last = _lastAttempt;
     if (!manual &&
@@ -308,7 +351,7 @@ class AboutController extends ChangeNotifier {
         _notify();
         return;
       }
-      if (durablePreferences && _installationId == null) {
+      if (!cloud.isAndroid && durablePreferences && _installationId == null) {
         try {
           final id = randomLocalId();
           if (await _write('about.installationId', id)) _installationId = id;
@@ -318,7 +361,21 @@ class AboutController extends ChangeNotifier {
       }
     }
     if (_closed) return;
-    update = await cloud.check(installationId: _installationId);
+    final result = await cloud.check(installationId: _installationId);
+    if (_closed) return;
+    if (cloud.isAndroid) {
+      _announceAndroidUpdate = !manual;
+      _waitingForNetwork = false;
+      if (stagedVersion != result.version ||
+          result.status != CloudStatus.update ||
+          _stagedChecksum != result.sha256) {
+        stagedPackage = null;
+        stagedVersion = null;
+        _stagedChecksum = null;
+        autoUpdateStage = AutoUpdateStage.idle;
+      }
+    }
+    update = result;
     _notify();
     _maybeStartSilentUpdate();
   }
@@ -381,12 +438,8 @@ class AboutController extends ChangeNotifier {
         update.status != CloudStatus.update ||
         version == null ||
         paths == null ||
-        !paths.installed ||
-        cloud.arch == null ||
-        update.download == null ||
-        update.sha256 == null ||
-        update.size == null ||
-        !(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+        !canInstallUpdate ||
+        hasStagedUpdate) {
       return;
     }
     if (_deferredVersion == version ||
@@ -394,32 +447,52 @@ class AboutController extends ChangeNotifier {
         _wasRecentlyAutoAttempted(version)) {
       return;
     }
-    if (installingUpdate) return;
-    _autoAttemptedInSession.add(version);
+    if (!cloud.isAndroid) _autoAttemptedInSession.add(version);
     unawaited(_stageAndAutoInstall(update, paths));
   }
 
-  Future<void> _stageAndAutoInstall(UpdateResult release, AppPaths paths) async {
+  Future<void> _stageAndAutoInstall(
+    UpdateResult release,
+    AppPaths paths,
+  ) async {
     autoUpdateStage = AutoUpdateStage.downloading;
     updateBytesReceived = 0;
     updateBytesTotal = release.size!;
     _notify();
     try {
-      final package = await _downloadUpdate(
-        release,
-        platform: cloud.platform,
-        arch: cloud.arch!,
-        dataPath: paths.dataPath,
-        onProgress: (received, total) {
+      File? cached;
+      if (cloud.isAndroid) {
+        final allowed = await _isUnmetered();
+        if (_closed) return;
+        if (!allowed) {
+          cached = await UpdateInstaller.cachedApk(release, paths.dataPath);
           if (_closed) return;
-          updateBytesReceived = received;
-          updateBytesTotal = total;
+        }
+        _waitingForNetwork = !allowed && cached == null;
+        if (_waitingForNetwork || !autoUpdate) {
+          autoUpdateStage = AutoUpdateStage.idle;
           _notify();
-        },
-      );
+          return;
+        }
+      }
+      final package =
+          cached ??
+          await _downloadUpdate(
+            release,
+            platform: cloud.platform,
+            arch: cloud.arch!,
+            dataPath: paths.dataPath,
+            onProgress: (received, total) {
+              if (_closed) return;
+              updateBytesReceived = received;
+              updateBytesTotal = total;
+              _notify();
+            },
+          );
       if (_closed) return;
       stagedPackage = package;
       stagedVersion = release.version;
+      _stagedChecksum = release.sha256;
       if (!autoUpdate || _deferredVersion == release.version) {
         autoUpdateStage = AutoUpdateStage.deferred;
         _notify();
@@ -428,6 +501,7 @@ class AboutController extends ChangeNotifier {
       _advanceAutoInstall();
     } catch (_) {
       if (_closed) return;
+      if (cloud.isAndroid) _announceAndroidUpdate = false;
       autoUpdateStage = AutoUpdateStage.idle;
       updateBytesReceived = 0;
       updateBytesTotal = 0;
@@ -442,6 +516,12 @@ class AboutController extends ChangeNotifier {
         stagedVersion == null ||
         _deferredVersion == stagedVersion ||
         autoUpdateStage == AutoUpdateStage.installing) {
+      return;
+    }
+    if (cloud.isAndroid) {
+      // Never bring up a permission screen or the installer without a tap.
+      autoUpdateStage = AutoUpdateStage.deferred;
+      _notify();
       return;
     }
     if (_busy) {
@@ -511,7 +591,7 @@ class AboutController extends ChangeNotifier {
     try {
       final outcome = await _launchUpdate(package, paths);
       if (_closed) return;
-      if (outcome == UpdateLaunchOutcome.launched) {
+      if (!cloud.isAndroid && outcome == UpdateLaunchOutcome.launched) {
         _exitProcess(0);
         return;
       }

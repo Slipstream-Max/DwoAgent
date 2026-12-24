@@ -2,6 +2,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Direct APK distribution. The system still owns install consent. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- connectedDevice covers remote interaction with a paired PC over a network.
          CHANGE_NETWORK_STATE is its network prerequisite on Android 14+. -->
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
@@ -20,6 +22,15 @@
         android:label="DwoAgent"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <provider
+            android:name=".UpdateFileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
         <service
             android:name=".ComputerConnectionService"
             android:exported="false"

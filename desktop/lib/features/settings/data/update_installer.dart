@@ -2,10 +2,11 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 
+import '../../../app_shell/android_update.dart';
 import '../../../storage/app_paths.dart';
 import 'about_cloud.dart';
 
-enum UpdateLaunchOutcome { launched, cancelled }
+enum UpdateLaunchOutcome { launched, cancelled, handedOff }
 
 class UpdateInstaller {
   /// Inno Setup flags for unattended upgrade + automatic relaunch.
@@ -19,7 +20,7 @@ class UpdateInstaller {
   ];
 
   static final RegExp _packageFilePattern = RegExp(
-    r'^DwoAgent-([0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9})-(windows|linux|macos)-(x64|arm64)\.(exe|deb|dmg)$',
+    r'^DwoAgent-([0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9})-(?:(?:windows|linux|macos)-(?:x64|arm64)\.(?:exe|deb|dmg)|android-arm64\.apk)$',
   );
 
   static int compareProductVersions(String left, String right) {
@@ -54,6 +55,7 @@ class UpdateInstaller {
       throw const FormatException('Update package URL is not secure.');
     }
     final extension = switch (platform) {
+      'android' when arch == 'arm64' && size <= maxAndroidUpdateBytes => 'apk',
       'windows' => 'exe',
       'linux' => 'deb',
       'macos' => 'dmg',
@@ -63,6 +65,14 @@ class UpdateInstaller {
     if (version == null || AppPaths.parseProductVersion(version) != version) {
       throw const FormatException('Update version is invalid.');
     }
+    if (platform == 'android' &&
+        (release.status != CloudStatus.update ||
+            url.path != '/releases/DwoAgent-$version-android-arm64.apk' ||
+            url.userInfo.isNotEmpty ||
+            url.hasQuery ||
+            url.hasFragment)) {
+      throw const FormatException('Unexpected Android package URL.');
+    }
 
     final directory = Directory('$dataPath${Platform.pathSeparator}updates');
     await directory.create(recursive: true);
@@ -70,7 +80,12 @@ class UpdateInstaller {
       '${directory.path}${Platform.pathSeparator}'
       'DwoAgent-$version-$platform-$arch.$extension',
     );
-    if (await _matchesVerifiedPackage(package, size: size, checksum: checksum)) {
+    if (await _matchesVerifiedPackage(
+      package,
+      size: size,
+      checksum: checksum,
+    )) {
+      if (platform == 'android') await _verifyApk(package);
       onProgress(size, size);
       return package;
     }
@@ -122,6 +137,7 @@ class UpdateInstaller {
         await package.delete();
       }
       await part.rename(package.path);
+      if (platform == 'android') await _verifyApk(package);
       return package;
     } catch (_) {
       await sink?.close();
@@ -134,6 +150,44 @@ class UpdateInstaller {
     } finally {
       client.close(force: true);
     }
+  }
+
+  static Future<void> _verifyApk(File package) async {
+    try {
+      await AndroidUpdate.verify(package);
+    } catch (_) {
+      try {
+        await package.delete();
+      } on FileSystemException {
+        // It will be verified again if the file is still there next time.
+      }
+      rethrow;
+    }
+  }
+
+  // A cached APK can be offered again after a restart even on a metered
+  // connection. This path must never initiate a network request.
+  static Future<File?> cachedApk(UpdateResult release, String dataPath) async {
+    final version = release.version;
+    if (version == null ||
+        AppPaths.parseProductVersion(version) != version ||
+        release.size == null ||
+        release.sha256 == null) {
+      return null;
+    }
+    final file = File(
+      '$dataPath${Platform.pathSeparator}updates${Platform.pathSeparator}'
+      'DwoAgent-$version-android-arm64.apk',
+    );
+    if (!await _matchesVerifiedPackage(
+      file,
+      size: release.size!,
+      checksum: release.sha256!,
+    )) {
+      return null;
+    }
+    await _verifyApk(file);
+    return file;
   }
 
   /// Removes completed installers, partial downloads, and helper scripts from
@@ -183,6 +237,11 @@ class UpdateInstaller {
     File package,
     AppPaths paths,
   ) async {
+    if (Platform.isAndroid) {
+      return await AndroidUpdate.install(package)
+          ? UpdateLaunchOutcome.handedOff
+          : UpdateLaunchOutcome.cancelled;
+    }
     if (!paths.installed) {
       throw StateError('Updates can only be installed over a packaged app.');
     }

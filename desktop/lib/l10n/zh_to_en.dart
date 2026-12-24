@@ -2,6 +2,18 @@
 // Parameterized and ICU-pluralized templates live in `app_zh.arb` / `app_en.arb`.
 
 const Map<String, String> dwoL10nZhToEn = <String, String>{
+  '在线': 'Online',
+  '离线': 'Offline',
+  '重新检查': 'Check again',
+  '启动时检查，回到应用时定期复查。': 'Check at launch and periodically when returning to the app.',
+  '自动下载更新': 'Download updates automatically',
+  '仅用非计费网络，安装前需确认。': 'Download on unmetered networks. You confirm installation.',
+  '正在打开系统安装器…': 'Opening the system installer…',
+  '安装包已验证，安装时请按系统提示确认。': 'Package verified. Confirm the update in the system installer.',
+  '下载后将校验安装包，再由你确认安装。': 'Verify the download before you confirm installation.',
+  '立即安装': 'Install now',
+  '新版本 {version} 已就绪': 'Update {version} is ready',
+  '发现新版本 {version} · {size} MB': 'Update {version} · {size} MB',
   '本地语音输入': 'On-device dictation',
   '已有模型？从本地导入': 'Already have the model? Import it',
   '从本地导入': 'Import from this device',

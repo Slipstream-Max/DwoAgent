@@ -12,17 +12,20 @@ class MainActivity : FlutterActivity() {
     private external fun initDwoConnect(context: android.content.Context): Boolean
     private val backgroundConnection = BackgroundConnection(this)
     private val downloads = DownloadExport(this)
+    private val updates = AndroidAppUpdate(this)
     private val speechImport = SpeechModelImport(this)
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         downloads.detach()
+        updates.detach()
         speechImport.detach()
         backgroundConnection.detach()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (!downloads.onActivityResult(requestCode, resultCode, data) &&
+        if (!updates.onActivityResult(requestCode) &&
+            !downloads.onActivityResult(requestCode, resultCode, data) &&
             !speechImport.onActivityResult(requestCode, resultCode, data)) {
             super.onActivityResult(requestCode, resultCode, data)
         }
@@ -34,6 +37,8 @@ class MainActivity : FlutterActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, "com.dwoagent.mobile/downloads")
             .setMethodCallHandler(downloads)
+        MethodChannel(messenger, "com.dwoagent.mobile/updates")
+            .setMethodCallHandler(updates)
         MethodChannel(messenger, "com.dwoagent.mobile/speech_import")
             .setMethodCallHandler(speechImport)
         MethodChannel(messenger, "com.dwoagent.mobile/background_connection")

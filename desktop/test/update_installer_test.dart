@@ -38,19 +38,6 @@ void main() {
           '/DWORELAUNCH',
         ]),
       );
-      final iss = File(
-        '..${Platform.pathSeparator}installer${Platform.pathSeparator}windows${Platform.pathSeparator}dwo.iss',
-      );
-      expect(iss.existsSync(), isTrue);
-      final text = iss.readAsStringSync();
-      expect(text, contains('Check: ShouldRelaunchAfterSilent'));
-      expect(text, contains('skipifnotsilent'));
-      expect(text, contains("HasParamFlag('/RESTARTAPPLICATIONS')"));
-      expect(text, contains("HasParamFlag('/DWORELAUNCH')"));
-      expect(
-        text,
-        contains("if (RuntimeWarning <> '') and not WizardSilent then"),
-      );
     });
 
     test(

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import '../app_shell/android_update.dart';
 import 'platform_paths.dart';
 
 /// Installed and per-user locations used by the desktop client.
@@ -47,6 +48,9 @@ class AppPaths {
     final executablePath = Platform.resolvedExecutable;
     final appPath = File(executablePath).parent.path;
     if (Platform.isAndroid || Platform.isIOS) {
+      final apkVersion = Platform.isAndroid
+          ? parseProductVersion(await AndroidUpdate.installedVersion())
+          : null;
       return _current = AppPaths(
         installPath: appPath,
         dataPath: supportPath,
@@ -55,9 +59,11 @@ class AppPaths {
         backendPath: appPath,
         launcherPath: '',
         installed: false,
-        productVersion: parseProductVersion(
-          const String.fromEnvironment('DWO_APP_VERSION'),
-        ),
+        productVersion:
+            apkVersion ??
+            parseProductVersion(
+              const String.fromEnvironment('DWO_APP_VERSION'),
+            ),
       );
     }
     if (Platform.isMacOS) {

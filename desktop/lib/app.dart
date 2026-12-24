@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import 'features/notifications/dwo_notification_host.dart';
 import 'features/settings/state/language_controller.dart';
 import 'features/settings/widget/about_diagnostics_prompt.dart';
 import 'features/settings/widget/dwo_font_scale.dart';
+import 'features/settings/widget/update_prompt.dart';
 import 'features/theme/state/theme_controller.dart';
 import 'l10n/dwo_l10n.dart';
 import 'storage/settings_repository.dart';
@@ -68,6 +70,7 @@ class DwoApp extends ConsumerWidget {
                       fit: StackFit.expand,
                       children: [
                         child ?? const SizedBox.shrink(),
+                        if (Platform.isAndroid) const AndroidUpdateBanner(),
                         const ShellDialogLayer(),
                         const DwoToastLayer(),
                       ],

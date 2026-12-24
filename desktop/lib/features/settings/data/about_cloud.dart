@@ -4,6 +4,8 @@ import 'dart:ffi';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
+
 import '../../../storage/app_paths.dart';
 import 'diagnostic_slice.dart';
 
@@ -78,14 +80,23 @@ class AboutCloud {
   factory AboutCloud.installed() => AboutCloud(
     updateEndpoint:
         Platform.environment['DWO_UPDATE_ENDPOINT'] ??
-        const String.fromEnvironment('DWO_UPDATE_ENDPOINT'),
+        (Platform.isAndroid && kReleaseMode
+            ? const String.fromEnvironment(
+                'DWO_UPDATE_ENDPOINT',
+                defaultValue:
+                    'http://www.dwo-ai.com:5580/api/v1/releases/latest',
+              )
+            : const String.fromEnvironment('DWO_UPDATE_ENDPOINT')),
     diagnosticsEndpoint:
         Platform.environment['DWO_DIAGNOSTICS_ENDPOINT'] ??
         const String.fromEnvironment('DWO_DIAGNOSTICS_ENDPOINT'),
     productVersion: AppPaths.current?.productVersion,
     platform: Platform.operatingSystem,
     arch: switch (Abi.current()) {
-      Abi.windowsArm64 || Abi.macosArm64 || Abi.linuxArm64 => 'arm64',
+      Abi.androidArm64 ||
+      Abi.windowsArm64 ||
+      Abi.macosArm64 ||
+      Abi.linuxArm64 => 'arm64',
       Abi.windowsX64 || Abi.macosX64 || Abi.linuxX64 => 'x64',
       _ => null,
     },
@@ -97,8 +108,10 @@ class AboutCloud {
   final String platform;
   final String? arch;
 
+  bool get isAndroid => platform == 'android';
+  bool get _supportedArch => isAndroid ? arch == 'arm64' : arch != null;
   bool get canCheck =>
-      arch != null && safeCloudUri(updateEndpoint, endpoint: true) != null;
+      _supportedArch && safeCloudUri(updateEndpoint, endpoint: true) != null;
   bool get canSendDiagnostics =>
       safeCloudUri(diagnosticsEndpoint, endpoint: true) != null;
 
@@ -108,7 +121,7 @@ class AboutCloud {
     }
     final uri = safeCloudUri(updateEndpoint, endpoint: true);
     if (uri == null) return const UpdateResult(CloudStatus.invalidEndpoint);
-    if (arch == null) return const UpdateResult(CloudStatus.failed);
+    if (!_supportedArch) return const UpdateResult(CloudStatus.failed);
     try {
       final result = await _request(
         'GET',
@@ -120,9 +133,11 @@ class AboutCloud {
           },
         ),
         headers: {
-          if (isOpaqueId(installationId))
+          if (!isAndroid && isOpaqueId(installationId))
             'X-Dwo-Installation-Id': installationId!,
-          if (isOpaqueId(installationId) && productVersion != null)
+          if (!isAndroid &&
+              isOpaqueId(installationId) &&
+              productVersion != null)
             'X-Dwo-Installed-Version': productVersion!,
         },
       );
@@ -145,6 +160,21 @@ class AboutCloud {
           body['platform'] != platform ||
           body['arch'] != arch ||
           body['channel'] != 'stable') {
+        return const UpdateResult(CloudStatus.failed);
+      }
+      // A release record may only select the matching APK at our update
+      // origin. A checksum from the same server is not proof of authorship:
+      // Android also verifies the installed signer and build number.
+      if (isAndroid &&
+          (download !=
+                  uri.resolve(
+                    '/releases/DwoAgent-$version-android-arm64.apk',
+                  ) ||
+              checksum is! String ||
+              !RegExp(r'^[a-fA-F0-9]{64}$').hasMatch(checksum) ||
+              size is! int ||
+              size <= 0 ||
+              size > maxAndroidUpdateBytes)) {
         return const UpdateResult(CloudStatus.failed);
       }
       final current = productVersion;
@@ -240,3 +270,5 @@ class AboutCloud {
     }
   }
 }
+
+const maxAndroidUpdateBytes = 256 * 1024 * 1024;

@@ -65,7 +65,7 @@ export DEEPSEEK_API_KEY="your-key"
 ./target/release/dwo daemon status
 ~~~
 
-[桌面客户端发行包](https://github.com/Slipstream-Max/DwoRelease/releases/latest)。CLI 的 `init` 默认只准备 Profile，
+[桌面客户端发行包](https://github.com/Slipstream-Max/DwoAgent/releases/latest)。CLI 的 `init` 默认只准备 Profile，
 不会安装自身、修改 PATH 或注册自启动；可显式加 `--autostart`。Windows ARM64 必须在 Visual Studio Developer
 PowerShell 中执行 Cargo，确保 ring 等原生依赖能找到 ARM64 C 工具链。
 

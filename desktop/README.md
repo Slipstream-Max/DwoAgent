@@ -83,7 +83,7 @@ dart run test/endpoint_parity_test.dart
 flutter run -d windows   # 或 macos / linux
 ~~~
 
-预编译版本见 [DwoAgent Releases](https://github.com/Slipstream-Max/DwoRelease/releases/latest)。
+预编译版本见 [DwoAgent Releases](https://github.com/Slipstream-Max/DwoAgent/releases/latest)。
 
 ## 文档导航
 

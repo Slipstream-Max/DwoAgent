@@ -8,7 +8,7 @@ The Rust runtime and Flutter client build independently. The packaged desktop ap
 - Flutter with a Dart SDK satisfying [pubspec.yaml](desktop/pubspec.yaml). The Windows ARM64 build here was checked using Flutter `3.52.0-0.2.pre`, revision `19946f91c8d9de18a4674460d015229cc0b2534f`, and Dart `3.14.0-248.0.dev`. Check the desktop platform toolchain with `flutter doctor -v`.
 - Python 3.10+ for the font preparation helper. The optional network bridge also needs CMake and `protoc`.
 
-For prebuilt packages, see [DwoAgent Releases](https://github.com/Slipstream-Max/DwoRelease/releases/latest).
+For prebuilt packages, see [DwoAgent Releases](https://github.com/Slipstream-Max/DwoAgent/releases/latest).
 
 ## 1. Build the host
 

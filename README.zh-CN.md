@@ -219,7 +219,7 @@ DwoAgent v1.0.17 以社区项目身份参加了 **[FrontierHarness Arena · Deep
 
 ### 桌面端 — Windows、macOS、Linux
 
-- **[前往 Releases 下载最新版](https://github.com/Slipstream-Max/DwoRelease/releases/latest)** — 提供完整安装包与 SHA-256 校验文件：
+- **[前往 Releases 下载最新版](https://github.com/Slipstream-Max/DwoAgent/releases/latest)** — 提供完整安装包与 SHA-256 校验文件：
   - **Windows**：`x64` / `ARM64` 安装程序（`.exe`）
   - **macOS**：Apple Silicon `ARM64`（`.dmg`）
   - **Linux**：Debian / Ubuntu `x64` / `ARM64`（`.deb`）
@@ -228,7 +228,7 @@ DwoAgent v1.0.17 以社区项目身份参加了 **[FrontierHarness Arena · Deep
 
 通过局域网或内置远程隧道与电脑主机扫码配对，随时通过灵动岛 / 流体云跟进实时进度、处理权限审批、打开手机远程终端或下载生成文件。
 
-- **Android：** [前往最新 Release 下载 APK](https://github.com/Slipstream-Max/DwoRelease/releases/latest)（Android 7.0+，ARM64）
+- **Android：** [前往最新 Release 下载 APK](https://github.com/Slipstream-Max/DwoAgent/releases/latest)（Android 7.0+，ARM64）
 - **iOS：** [加入 TestFlight 测试](https://testflight.apple.com/join/2jZuTccJ)（iOS 15+，限 10,000 人） · [手机配对指南](desktop/docs/mobile.md)
 
 <p align="center">

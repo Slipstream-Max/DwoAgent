@@ -219,7 +219,7 @@ Works with **9 built-in model families**, **30 official provider presets**, and 
 
 ### Desktop — Windows, macOS, Linux
 
-- **[Download the latest release](https://github.com/Slipstream-Max/DwoRelease/releases/latest)** — includes installers and SHA-256 checksums for:
+- **[Download the latest release](https://github.com/Slipstream-Max/DwoAgent/releases/latest)** — includes installers and SHA-256 checksums for:
   - **Windows**: `x64` &amp; `ARM64` (`.exe` installer)
   - **macOS**: Apple Silicon `ARM64` (`.dmg`)
   - **Linux**: Debian / Ubuntu `x64` &amp; `ARM64` (`.deb`)
@@ -228,7 +228,7 @@ Works with **9 built-in model families**, **30 official provider presets**, and 
 
 Pair with any running host via QR code over LAN or built-in remote tunnels to follow Live Activities, approve actions, run authorized remote terminals, and download generated files.
 
-- **Android:** [Download APK from Latest Release](https://github.com/Slipstream-Max/DwoRelease/releases/latest) (Android 7.0+, ARM64)
+- **Android:** [Download APK from Latest Release](https://github.com/Slipstream-Max/DwoAgent/releases/latest) (Android 7.0+, ARM64)
 - **iOS:** [Join TestFlight Beta](https://testflight.apple.com/join/2jZuTccJ) (iOS 15+, up to 10,000 testers) · [Mobile Pairing Guide](desktop/docs/mobile.md)
 
 <p align="center">

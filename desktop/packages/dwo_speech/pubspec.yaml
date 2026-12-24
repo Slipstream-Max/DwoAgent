@@ -1,0 +1,23 @@
+name: dwo_speech
+description: Local X-ASR dictation for Dwo clients.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  archive: ^4.7.1
+  crypto: ^3.0.7
+  ffi: ^2.2.0
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  record: ^7.2.0
+  sherpa_onnx: 2.0.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

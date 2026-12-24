@@ -1,0 +1,26 @@
+# Third-party notices
+
+Project licensing covers the project's own contributions. Dependencies, fonts, third-party logos and bundled data retain their respective terms.
+
+## Runtime and prompts
+
+The [Persistent prompt](backend/crates/dwo-agent-service/prompts/persistent.md) and related [budget handling](backend/crates/dwo-agent-service/src/persistent.rs) adapt the `persistent_instructions` and `persistent_turn_budget` entries in [OpenAI Codex, rust-v0.179.0](https://github.com/openai/codex/blob/def35dcf1e9d26e96d542cbe87d9db15d088cb6b/codex-rs/models-manager/models.json). Copyright 2025 OpenAI. The original is distributed under the [Apache License 2.0](desktop/assets/licenses/X-ASR-Apache-2.0.txt).
+
+DwoAgent adapts these instructions to session-level mode changes, periodic time reminders, clock queries through the shell, the `rest` tool, task schedules and progress reporting.
+
+## Client and connection helper
+
+| Component | Terms or attribution |
+| --- | --- |
+| Fira Code | [SIL Open Font License](desktop/assets/fonts/licenses/FiraCode-OFL.txt) |
+| HarmonyOS Sans SC | [Huawei font source and terms](desktop/assets/fonts/licenses/HarmonyOS-Sans-LICENSE.txt). Downloaded separately for local builds. |
+| OpenUI map data | [Map sources, licenses and country-name data](desktop/assets/licenses/OpenUI-maps.txt) |
+| X-ASR and ONNX Runtime | [Apache License 2.0](desktop/assets/licenses/X-ASR-Apache-2.0.txt) and [MIT](desktop/assets/licenses/ONNXRuntime-MIT.txt) |
+| EasyTier | [LGPL 3.0](desktop/assets/licenses/EasyTier-LGPL-3.0.txt) and [GPL 3.0](desktop/assets/licenses/GPL-3.0.txt). See the [connection helper](backend/connect/README.md) and its [pinned sources](backend/connect/Cargo.toml). |
+| Iroh | [MIT](desktop/assets/licenses/iroh-MIT.txt) and [BSD 3-Clause](desktop/assets/licenses/iroh-BSD3.txt) notices |
+| OpenTunnel | [MIT](desktop/assets/licenses/OpenTunnel-MIT.txt) |
+| Local Windows plugin variants | [flutter_local_notifications_windows](desktop/packages/flutter_local_notifications_windows/LICENSE) and [flutter_secure_storage_windows](desktop/packages/flutter_secure_storage_windows/LICENSE) |
+
+The service names and icons in the channel picker identify integrations with their respective services. Product names, logos and trademarks belong to their respective owners.
+
+See the [runtime lockfile](backend/Cargo.lock), [connection helper lockfile](backend/connect/Cargo.lock) and [Flutter lockfile](desktop/pubspec.lock) for the dependency versions used by this source snapshot.

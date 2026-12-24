@@ -1,0 +1,89 @@
+[workspace]
+members = [
+    "crates/dwo-paths",
+    "crates/dwo-hooks",
+    "crates/dwo-agent",
+    "crates/dwo-acp",
+    "crates/dwo-context",
+    "crates/dwo-platform",
+    "crates/dwo-model-client",
+    "crates/dwo-agent-service",
+    "crates/dwo-channel-api",
+    "crates/dwo-channels",
+    "crates/dwo-cli",
+    "crates/dwo-launcher",
+    "crates/dwo-host",
+    "crates/dwo-client",
+    "crates/dwo-server",
+    "crates/dwo-protocol",
+    "crates/dwo-pty",
+    "crates/dwo-tools",
+    "crates/dwo-connect-api",
+]
+resolver = "2"
+
+# Keep test artifacts small while preserving incremental compilation. This only
+# affects the test profile; development and release builds keep their defaults.
+[profile.test]
+debug = 0
+incremental = true
+
+[profile.release]
+# Optimize for small binary and image working-set footprint; daily builds keep
+# thin LTO and parallel codegen for fast iteration.
+opt-level = "z"
+lto = "thin"
+codegen-units = 16
+panic = "abort"
+strip = "symbols"
+debug = 0
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+authors = ["Slipstream-Max"]
+repository = "https://github.com/Slipstream-Max/DwoAgent"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[workspace.dependencies]
+agent-client-protocol = { version = "5.6", features = ["unstable_protocol_v2", "unstable_session_fork"] }
+aes-gcm = "0.10"
+anyhow = "1"
+async-trait = "0.1"
+base64 = "0.23"
+clap = { version = "4", features = ["derive"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = "0.10"
+cron = "0.17"
+diffy = "0.5"
+eventsource-stream = "0.2"
+futures = "0.3"
+getrandom = "0.4"
+indexmap = { version = "2", features = ["serde"] }
+libc = "0.2"
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "stream", "query", "http2", "charset", "system-proxy", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+qr2term = "0.3"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["raw_value"] }
+serde-saphyr = "3"
+rusqlite = { version = "0.43", default-features = false, features = ["cache", "bundled", "fallible_uint"] }
+sha2 = "0.10"
+subtle = "2"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "net", "process", "signal", "io-std", "io-util"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-util = { version = "0.7", features = ["compat", "rt"] }
+tokio-tungstenite = "0.30"
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+winreg = "0.56"
+flate2 = "1"
+windows-sys = "0.61"

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "cancel",
+    "method": "session.cancel",
+    "params": {
+      "sessionId": "session-1"
+    }
+  },
+  {
+    "name": "cancel-current-turn",
+    "method": "session.cancel",
+    "params": {
+      "sessionId": "session-1",
+      "turnId": "turn-1"
+    }
+  },
+  {
+    "name": "questionnaire-default-skip",
+    "method": "session.respond",
+    "params": {
+      "kind": "questionnaire",
+      "sessionId": "session-1",
+      "endpointId": "desktop-test",
+      "skip": true
+    }
+  },
+  {
+    "name": "questionnaire-skip",
+    "method": "session.respond",
+    "params": {
+      "kind": "questionnaire",
+      "sessionId": "session-1",
+      "endpointId": "desktop-test",
+      "questionnaireId": "questionnaire-1",
+      "skip": true
+    }
+  },
+  {
+    "name": "questionnaire-answer",
+    "method": "session.respond",
+    "params": {
+      "kind": "questionnaire",
+      "sessionId": "session-1",
+      "endpointId": "desktop-test",
+      "questionnaireId": "questionnaire-1",
+      "answers": ["answer"],
+      "skip": false
+    }
+  }
+]

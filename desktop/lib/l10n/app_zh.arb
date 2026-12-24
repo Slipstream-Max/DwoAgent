@@ -1,0 +1,516 @@
+{
+  "@@locale": "zh",
+  "days": "{count} 天",
+  "@days": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitConfirm": "把这 {count} 个会话从分屏里拆开，恢复成普通标签页。当前的分割比例不会保留。",
+  "@splitConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatches": "没有找到“{query}”相关的内容",
+  "@noMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "questionnaireProgress": "问卷 {current}/{total}",
+  "@questionnaireProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionPromptTag": "提问",
+  "sessionAnswerTag": "回答",
+  "pinLabel": "置顶",
+  "unpinLabel": "取消置顶",
+  "multipleChoice": "{question}（可多选）",
+  "@multipleChoice": {
+    "placeholders": {
+      "question": {
+        "type": "String"
+      }
+    }
+  },
+  "pasteImageFailed": "无法处理粘贴的图片：{error}",
+  "@pasteImageFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionCount": "{count} 个会话",
+  "@sessionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enabledAccounts": "{count} 个账号开启",
+  "@enabledAccounts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contextTokens": "已用 {used} 标记, 共 {size}",
+  "@contextTokens": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "contextNoSession": "没有进行中的会话",
+  "contextHover": "上下文 {percent}",
+  "@contextHover": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "contextHoverRemaining": "上下文 {percent} · 距压缩 {remaining}",
+  "@contextHoverRemaining": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "contextHoverReached": "上下文 {percent} · 已到压缩线",
+  "@contextHoverReached": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "contextReserved": "输出预留 {tokens}",
+  "@contextReserved": {
+    "placeholders": {
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
+  "contextUsedTooltip": "已用 {used}（{percent}）",
+  "@contextUsedTooltip": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "contextSoftTooltip": "自动压缩区间 {from} – {to}",
+  "@contextSoftTooltip": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "contextHardTooltip": "硬压缩线 {at}（{percent}）",
+  "@contextHardTooltip": {
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "contextOutputTooltip": "输出预留 {reserved}（{percent}）",
+  "@contextOutputTooltip": {
+    "placeholders": {
+      "reserved": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "contextCacheHit": "缓存命中 {percent}",
+  "@contextCacheHit": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "replayDescription": "每次把会话最近几轮带进渠道上下文，最多 {max} 轮。",
+  "@replayDescription": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "turns": "{count} 轮",
+  "@turns": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSkillConfirm": "删除后无法恢复，确定删除「{name}」？",
+  "@deleteSkillConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAllArchivedConfirm": "{count, plural, =1{删除后无法恢复，确定删除这个已归档会话吗？} other{删除后无法恢复，确定删除全部 {count} 个已归档会话吗？}}",
+  "@deleteAllArchivedConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remoteSkillDir": "远程技能目录：{path}",
+  "@remoteSkillDir": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "connected": "{name} 已连接",
+  "@connected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "health": "{name} 连接正常（{ms}ms）",
+  "@health": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "healthError": "{name}：{error}",
+  "@healthError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "testConnected": "已连接    {latency}",
+  "@testConnected": {
+    "placeholders": {
+      "latency": {
+        "type": "String"
+      }
+    }
+  },
+  "testFailed": "连接失败：{error}",
+  "@testFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "boardJustNow": "刚刚",
+  "boardMinutesAgo": "{count} 分钟前",
+  "@boardMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardHoursAgo": "{count} 小时前",
+  "@boardHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardDaysAgo": "{count} 天前",
+  "@boardDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardMonthsAgo": "{count} 个月前",
+  "@boardMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadMore": "加载更多（{count}）",
+  "@loadMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "followModel": "跟随模型：{inherited}",
+  "@followModel": {
+    "placeholders": {
+      "inherited": {
+        "type": "String"
+      }
+    }
+  },
+  "actionFailed": "{action}失败，请重试",
+  "@actionFailed": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "actionFailedDetail": "{action}失败：{error}",
+  "@actionFailedDetail": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "familyNeedsModel": "{kind}至少要配置一个模型",
+  "@familyNeedsModel": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "modelNameDuplicate": "模型名称「{name}」重复",
+  "@modelNameDuplicate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelContextInvalid": "模型「{name}」的总上下文必须大于最大输出，且均为正整数",
+  "@modelContextInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelRequestIdRequired": "模型「{name}」的请求 ID 不能为空",
+  "@modelRequestIdRequired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "requestIdDuplicate": "请求 ID「{id}」重复",
+  "@requestIdDuplicate": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "modelMissingBase": "请为模型「{name}」选择基础模型",
+  "@modelMissingBase": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelInvalidNumber": "模型「{name}」的 {key} 必须为有效数字",
+  "@modelInvalidNumber": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "modelDefaultEffortInvalid": "模型「{name}」的默认思考模式不在暴露档位中",
+  "@modelDefaultEffortInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerToolExists": "供应商工具「{name}」已存在",
+  "@providerToolExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "daemonUnsupported": "当前 daemon 不支持 {method}",
+  "@daemonUnsupported": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "itemCount": "{count} 条",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsLeft": "还剩 {count}",
+  "@itemsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "modelCount": "{count} 个模型",
+  "@modelCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attachmentUnreadable": "无法读取附件 {name}",
+  "@attachmentUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attachmentTooLarge": "附件 {name} 超过当前传输大小限制（2 MiB）",
+  "@attachmentTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteAttachmentNotUtf8": "远程附件 {name} 不是 UTF-8 文本；请将文件放到 daemon 可访问的位置后引用",
+  "@remoteAttachmentNotUtf8": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteFolderUnsupported": "远程会话无法引用文件夹 {name}；请改为添加里面的文件",
+  "@remoteFolderUnsupported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attachmentTooLargeRemote": "附件 {name} 超过 50 MB 上传限制",
+  "@attachmentTooLargeRemote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attachmentNotUploaded": "附件 {name} 还没有上传到 daemon",
+  "@attachmentNotUploaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteUploadUnsupported": "当前 daemon 不支持远程附件上传",
+  "uploadInProgress": "附件还在上传中",
+  "uploadFailedRetry": "有附件上传失败，请重试或删除",
+  "uploadCancelled": "上传已取消",
+  "uploadFailed": "上传失败",
+  "uploadQueued": "等待上传",
+  "uploadingProgress": "上传中 {percent}%",
+  "@uploadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadedToRemote": "已上传到 {path}",
+  "@uploadedToRemote": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "messageTooLarge": "消息与附件总量过大，请分批发送",
+  "unknownImageFormat": "无法识别图片格式",
+  "imageEncodeFailed": "图片编码失败",
+  "imageTooLarge": "图片无法压缩到传输大小内",
+  "runSkillFallback": "运行「{skill}」技能",
+  "@runSkillFallback": {
+    "placeholders": {
+      "skill": {
+        "type": "String"
+      }
+    }
+  }
+}

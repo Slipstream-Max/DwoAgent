@@ -1,0 +1,40 @@
+# Default profile. Model overrides are optional; provider overrides live in
+# resource/providers/<provider-id>.yaml. Secrets for channels and WebSocket
+# stay in their existing secret files.
+policyMode: confirm
+logging:
+  level: info
+  retentionDays: 14
+externalSkillsDirs: []
+context:
+  compactionTriggerRatio: 0.7
+channels:
+  discord:
+    replayTurns: 5
+    outputMode: last
+    streaming: false
+    discordProxy: null
+  feishu:
+    replayTurns: 5
+    outputMode: last
+    streaming: false
+  qq:
+    replayTurns: 5
+    outputMode: last
+    streaming: false
+  telegram:
+    replayTurns: 5
+    outputMode: last
+    streaming: false
+    tgProxy: null
+  wecom:
+    replayTurns: 5
+    outputMode: last
+    streaming: false
+  weixin:
+    replayTurns: 5
+    outputMode: last
+websocket:
+  enabled: false
+  port: 7878
+  lan: false

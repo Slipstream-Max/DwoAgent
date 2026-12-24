@@ -1,0 +1,41 @@
+[package]
+name = "dwo-agent-service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+chrono.workspace = true
+dwo-connect-api = { path = "../dwo-connect-api" }
+dwo-paths = { path = "../dwo-paths" }
+dwo-hooks = { path = "../dwo-hooks" }
+dwo-platform = { path = "../dwo-platform" }
+dwo-tools = { path = "../dwo-tools" }
+dwo-context = { path = "../dwo-context" }
+dwo-model-client = { path = "../dwo-model-client" }
+flate2.workspace = true
+futures.workspace = true
+indexmap.workspace = true
+percent-encoding = "2"
+serde.workspace = true
+serde_json.workspace = true
+serde-saphyr.workspace = true
+regex.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

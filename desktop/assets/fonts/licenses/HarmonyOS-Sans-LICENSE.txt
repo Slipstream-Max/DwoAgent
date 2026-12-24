@@ -1,0 +1,11 @@
+HarmonyOS Sans
+Copyright (c) Huawei Device Co., Ltd.
+
+Source:
+https://developer.huawei.com/consumer/en/doc/design-guides/font-0000001828772001
+
+Download:
+https://developer.huawei.com/images/download/next/HarmonyOS-Sans.zip
+
+The font is distributed by Huawei under the HarmonyOS Sans Font License
+Agreement. See the official source page for the full terms.

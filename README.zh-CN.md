@@ -3,12 +3,9 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/Slipstream-Max/DwoRelease/releases/latest"><img src="https://img.shields.io/github/v/release/Slipstream-Max/DwoRelease?style=flat&amp;label=%E4%B8%8B%E8%BD%BD&amp;color=2563EB" alt="下载最新版本" /></a>
-  <a href="backend/README.md"><img src="https://img.shields.io/badge/Rust%20%E6%A0%B8%E5%BF%83-~6--10%20MB-82542F?style=flat" alt="Rust 核心 ~6-10 MB" /></a>
-  <a href="https://arena.frontierharness.org/deepseek-v4.1-flash-1017/"><img src="https://img.shields.io/badge/FrontierHarness%20Arena-92.0%25%20%7C%2011m%2036s-16A34A?style=flat" alt="FrontierHarness Arena 92.0% 通过率" /></a>
-  <a href="desktop/README.md"><img src="https://img.shields.io/badge/Flutter-%E6%A1%8C%E9%9D%A2%E7%AB%AF%20%26%20%E7%A7%BB%E5%8A%A8%E7%AB%AF-02569B?style=flat" alt="Flutter 桌面端与移动端" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-256449?style=flat" alt="MIT 许可证" /></a>
-  <img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-4493F8?style=flat" alt="支持平台" />
+  <a href="backend/README.md"><img src="media/badges/rust.svg" alt="Rust" /></a>&nbsp;<a href="desktop/packages/dwo_rpc/README.md"><img src="media/badges/dart.svg" alt="Dart" /></a>&nbsp;<a href="desktop/README.md"><img src="media/badges/flutter.svg" alt="Flutter" /></a>
+  <a href="https://arena.frontierharness.org/deepseek-v4.1-flash-1017/"><picture><source media="(max-width: 1180px)" srcset="media/badges/frontierharness.svg" width="960" height="28" /><img src="media/badges/frontierharness.svg" height="28" alt="FrontierHarness · 92.0% · 11m 36s" /></picture></a>
+  <a href="backend/docs/acp.md"><img src="media/badges/acp.svg" alt="ACP" /></a>&nbsp;<a href="backend/crates/dwo-agent-service/README.md"><img src="media/badges/agent.svg" alt="Agent" /></a>&nbsp;<a href="desktop/docs/openui.md"><img src="media/badges/genui.svg" alt="GenUI" /></a>
 </p>
 
 <p align="center">

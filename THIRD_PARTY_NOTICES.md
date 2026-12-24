@@ -11,6 +11,10 @@ DwoAgent adapts two prompt fields, `persistent_instructions` and `persistent_tur
 
 Slipstream-Max modified the [mode instructions](backend/crates/dwo-agent-service/prompts/persistent.md) and [budget guidance](backend/crates/dwo-agent-service/src/persistent.rs) for DwoAgent’s session controls, periodic reminders, shell clock queries, `rest` tool, task schedules and progress reporting.
 
+## README badges
+
+The Rust, Dart and Flutter marks come from [Simple Icons](https://simpleicons.org/). The ACP and FrontierHarness marks come from the [Agent Client Protocol brand assets](https://agentclientprotocol.com/brand) and [FrontierHarness Arena](https://arena.frontierharness.org/). The Agent and GenUI badges use the [Bot](https://lucide.dev/icons/bot) and [Blocks](https://lucide.dev/icons/blocks) icons from Lucide. Their [ISC license](https://lucide.dev/license) is included in each SVG.
+
 ## Benchmark images
 
 The README uses the [light](media/frontierharness-speed-light.png) and [dark](media/frontierharness-speed-dark.png) screenshots of the [FrontierHarness Arena](https://arena.frontierharness.org/deepseek-v4.1-flash-1017/) Speed view, captured on 24 December 2026. The chart and the marks it displays belong to their respective owners.

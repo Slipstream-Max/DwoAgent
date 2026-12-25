@@ -71,11 +71,17 @@ void main() {
 
     expect(find.byType(ShellTabView), findsNothing);
     expect(find.byIcon(FLucideIcons.plus), findsOneWidget);
-    // 空状态下 `+` 贴在标签条最左边，而不是窗口右端。
-    expect(
-      tester.getTopLeft(find.byIcon(FLucideIcons.plus)).dx,
-      lessThan(DwoMetrics.shellSidebarWidth + 20),
+    final plus = find.ancestor(
+      of: find.byIcon(FLucideIcons.plus),
+      matching: find.byType(SquareIconButton),
     );
+    // 空标签栏的首颗按钮按悬停底色对齐，左、上、下等距。
+    final header = tester.getRect(
+      find.byKey(const ValueKey('titlebar-surface')),
+    );
+    final button = tester.getRect(plus);
+    expect(button.left - header.left, button.top - header.top);
+    expect(button.left - header.left, header.bottom - button.bottom);
 
     await tester.tap(find.byIcon(FLucideIcons.plus));
     await tester.pump();
@@ -106,16 +112,25 @@ void main() {
     );
     expect(tabRect.height, DwoMetrics.shellTitlebarHeight);
     expect(tester.getRect(selection), tabRect.deflate(3));
-    // `+` 贴着最后一条 Tab（`foot` 6 + 条带 gap 5 + 按钮内图标 6），
-    // 不再钉在窗口最右端。
-    final plusLeft = tester.getTopLeft(find.byIcon(FLucideIcons.plus)).dx;
-    expect(plusLeft, greaterThan(tabRect.right));
-    expect(plusLeft - tabRect.right, lessThan(30));
+    // 比较两块底色的边缘，间距与相邻的两条工作区标签一致。
+    expect(
+      tester.getRect(plus).left - tester.getRect(selection).right,
+      DwoMetrics.workspaceTabInset.horizontal,
+    );
+    expect(
+      tester.getSize(plus),
+      const Size.square(DwoMetrics.shellSmallButton),
+    );
     // `+` 和窗口三大金刚都按整条 40 高居中，不能一个高一个低。
     expect(
       tester.getCenter(find.byIcon(FLucideIcons.plus)).dy,
       tester.getCenter(find.byIcon(FLucideIcons.minus)).dy,
     );
+
+    await tester.tap(find.byType(TabCloseButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(ShellTabView), findsNothing);
+    expect(tester.getRect(plus), button);
   });
 
   testWidgets('侧栏收起：第一条 Tab 贴紧折叠按钮', (tester) async {
@@ -429,7 +444,7 @@ void main() {
       of: plus,
       matching: find.byType(SquareIconButton),
     );
-    double plusLeft() => tester.getTopLeft(plus).dx;
+    double plusLeft() => tester.getTopLeft(plusButton).dx;
     double lastTabRight() =>
         tester.getRect(find.byType(ShellTabView).last).right;
 
@@ -439,14 +454,14 @@ void main() {
       tester.getRect(plusButton).right,
       lessThan(tester.getTopLeft(controls).dx - 100),
     );
-    expect(firstLeft - lastTabRight(), lessThan(30));
+    expect(firstLeft - lastTabRight(), DwoMetrics.workspaceTabInset.left);
 
     // 再加两条：标签条变长，`+` 跟着往右挪，仍然贴着最后一条。
     notifier.addTab();
     notifier.addTab();
     await tester.pumpAndSettle();
     expect(plusLeft(), greaterThan(firstLeft));
-    expect(plusLeft() - lastTabRight(), lessThan(30));
+    expect(plusLeft() - lastTabRight(), DwoMetrics.workspaceTabInset.left);
 
     // 下拉按钮始终紧跟在加号之后，标签很多时两者都留在滚动区外。
     for (var i = 0; i < 8; i++) {

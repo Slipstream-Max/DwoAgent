@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:dwo_desktop/design/dwo_theme.dart';
 import 'package:dwo_desktop/features/notifications/window_focus.dart';
 import 'package:dwo_desktop/features/openui/book.dart';
@@ -22,6 +24,7 @@ import 'package:dwo_desktop/features/shell/widget/workspace_tabs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:forui_lucide/forui_lucide.dart';
 
@@ -321,6 +324,52 @@ void main() {
       expect(edge(), 318);
     },
   );
+
+  testWidgets('empty workspace meets the titlebar without a second corner', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = DwoMetrics.shellSize;
+    addTearDown(tester.view.reset);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      harness(RepaintBoundary(key: key, child: const ShellPage())),
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(key.currentContext!);
+    final ctl = container.read(shellControllerProvider.notifier);
+
+    Future<void> checkSeam() async {
+      expect(container.read(shellControllerProvider).tabs, isEmpty);
+      final corner = tester.getTopLeft(find.byType(ShellWorkSurface));
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(key),
+      );
+      await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        try {
+          final data = (await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          ))!;
+          final x = corner.dx.round() + 1;
+          int pixel(int y) => data.getUint32((y * image.width + x) * 4);
+          final y = corner.dy.round();
+          expect(pixel(y), pixel(y - 1));
+          expect(pixel(y), pixel(y + 16));
+        } finally {
+          image.dispose();
+        }
+      });
+    }
+
+    await checkSeam();
+    ctl.addTab();
+    await tester.pumpAndSettle();
+    ctl.toggleSidebar();
+    ctl.closeTab(container.read(shellControllerProvider).activeTabId!);
+    await tester.pumpAndSettle();
+    await checkSeam();
+  });
 
   testWidgets('rounded split headers and panes share one draggable glass gap', (
     tester,

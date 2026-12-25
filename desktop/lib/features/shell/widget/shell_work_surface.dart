@@ -25,8 +25,7 @@ import 'shell_split_surface.dart';
 import 'workspace_surface.dart';
 import 'shell_status_bar.dart';
 
-/// Work Surface：`$surface` 底、只圆左上角 14；和侧栏之间不画分隔线，让两块
-/// 直接相邻。
+/// 工作区与实色标题栏无缝相接，外侧圆角由窗口边框绘制。
 ///
 /// 里面按**导航**分岔：侧栏点了 `Tools` / `Tasks` / `Channels` 就画对应的那一页
 /// （工具 / 频道页的详情是**列表上浮的一层弹窗**，任务页是 `TaskDialog`，
@@ -83,13 +82,14 @@ class ShellWorkSurface extends ConsumerWidget {
           );
     // 后台会话仍可接收事件。管理页和分屏不渲染这棵聊天树，
     // 无需在每次流式更新时读取完整对话、合并轮次索引、重建页面。
-    final workspace =
+    // 和 ShellTitlebar 选择 WorkspaceTopBars 的条件一致。没有标签时仍有
+    // 实色标题栏，只是下方改画新会话空态，不挂载 WorkspaceSurface。
+    final workspaceHeader =
         !mini &&
-        ref.watch(
-          shellControllerProvider.select(
-            (s) => s.splitGroups.isEmpty && s.tabs.isNotEmpty,
-          ),
-        );
+        ref.watch(shellControllerProvider.select((s) => s.splitGroups.isEmpty));
+    final workspace =
+        workspaceHeader &&
+        ref.watch(shellControllerProvider.select((s) => s.tabs.isNotEmpty));
     final showChat =
         mini ||
         (!workspace &&
@@ -169,19 +169,15 @@ class ShellWorkSurface extends ConsumerWidget {
       );
     }
 
-    // 左上角归左边那条 Tab：贴边时收成直角（白面从侧栏边上直接长出来，
-    // 和 Tab 连成一条竖线），被拉开 / 没有 Tab 盖着时退回 14 —— 进度由
-    // 标签条统一算（内容区圆角 + Tab 反角 = 拉开距离）。
+    // 只有带反角的分屏组标签需要按拖动进度调整接缝。
     final peel = ref.watch(shellTabPeelProvider);
 
     return ListenableBuilder(
       listenable: Listenable.merge([peel.surface, peel.firstHovered]),
       builder: (context, child) {
-        final slotPeel = peel.surface.value;
-        // Workspace tabs float on a solid header, including at the sidebar edge.
-        final radius = workspace
+        final radius = workspaceHeader
             ? 0.0
-            : DwoMetrics.shellSurfaceCorner * slotPeel;
+            : DwoMetrics.shellSurfaceCorner * peel.surface.value;
         final corner = BorderRadius.only(topLeft: Radius.circular(radius));
         final surface = Container(
           // Workspace panes paint their own surfaces. The gaps must expose

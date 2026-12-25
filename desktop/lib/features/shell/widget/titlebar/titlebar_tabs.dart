@@ -529,7 +529,15 @@ class GroupTabStripState extends ConsumerState<GroupTabStrip> {
                 // `+` 跟在标签条后面走：Tab 少时紧贴着最后一条，Tab 多到把
                 // `maxListWidth` 占满后才停在窗口按钮左边。它始终在滚动区外，
                 // 拖动 Tab 时不会跟着滚。
-                const plusGap = DwoMetrics.shellTabBarGap;
+                // 空标签栏让加号的左侧留白与上下相同。有标签时沿用标签间距。
+                final plusGap = tabs.isEmpty
+                    ? (constraints.maxHeight - DwoMetrics.shellSmallButton) / 2
+                    : g == null
+                    ? DwoMetrics.shellTabBarGap
+                    : DwoMetrics.workspaceTabInset.left;
+                // 只有分屏组的反角会画出标签边界，需要额外预留右脚。
+                const foot = DwoMetrics.shellTabFoot;
+                final endPad = g == null ? foot : 0.0;
                 final showMenu =
                     g != null &&
                     constraints.maxWidth >=
@@ -543,12 +551,11 @@ class GroupTabStripState extends ConsumerState<GroupTabStrip> {
                       plusGap -
                       (showMenu ? DwoMetrics.shellTabMenuWidth : 0),
                 );
-                const foot = DwoMetrics.shellTabFoot;
                 // 1–2 条时铺到最大宽度；条数多了按可用宽度均分，收到最小
                 // 宽度以后再横向滚。宽度变化只跟条数有关，拖拽过程中不变。
                 final rawTabWidth = tabs.isEmpty
                     ? 0.0
-                    : math.max(0.0, maxListWidth - slotPad - foot) /
+                    : math.max(0.0, maxListWidth - slotPad - endPad) /
                           tabs.length;
                 // 有分屏组时把标签收成标准宽度，不再把 4 条摊满整条标题栏。
                 final maxWidth = splitGroups.isEmpty
@@ -571,7 +578,9 @@ class GroupTabStripState extends ConsumerState<GroupTabStrip> {
                 for (final width in widths) {
                   _tabEdges.add(_tabEdges.last + width);
                 }
-                final contentWidth = tabs.isEmpty ? 0.0 : _tabEdges.last + foot;
+                final contentWidth = tabs.isEmpty
+                    ? 0.0
+                    : _tabEdges.last + endPad;
                 final listWidth = math.min(contentWidth, maxListWidth);
                 /*
              * 左侧是标签条本身，`+` 紧跟在它后面 —— 标签少时贴着最后一条，
@@ -613,12 +622,9 @@ class GroupTabStripState extends ConsumerState<GroupTabStrip> {
                                 scrollController: _scroll,
                                 scrollDirection: Axis.horizontal,
                                 buildDefaultDragHandles: false,
-                                // 左边只在收起时留出一只脚的位置（展开时 Tab 直接
-                                // 坐在侧栏右沿上）；右边恒留，最后一条的右脚才
-                                // 不会被视口裁掉。
                                 padding: EdgeInsets.only(
                                   left: slotPad,
-                                  right: foot,
+                                  right: endPad,
                                 ),
                                 itemCount: barEntries.length,
                                 onReorderStart: (index) {
@@ -698,7 +704,7 @@ class GroupTabStripState extends ConsumerState<GroupTabStrip> {
                                     key: const ValueKey('tab-drag-proxy'),
                                     viewportKey: _listKey,
                                     insetLeft: slotPad,
-                                    insetRight: foot,
+                                    insetRight: endPad,
                                     onOffset: _onProxyOffset,
                                     onGone: _onProxyGone,
                                     child: ValueListenableBuilder<double>(
@@ -822,9 +828,7 @@ class GroupTabStripState extends ConsumerState<GroupTabStrip> {
                           ),
                         ),
                       ),
-                    // 没有 Tab 时没有可贴的东西，`+` 就停在标签条最左端；
-                    // 有 Tab 时它跟在最后一条后面。
-                    if (tabs.isNotEmpty) const SizedBox(width: plusGap),
+                    SizedBox(width: plusGap),
                     _createActions(context, showMenu ? g : null),
                     // Only the space beyond both buttons is draggable.
                     Expanded(child: SizedBox.expand(key: widget.gapKey)),

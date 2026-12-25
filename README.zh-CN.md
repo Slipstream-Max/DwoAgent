@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <sub><a href="README.md">English</a> · <b>简体中文</b></sub>
+  <sub><a href="README.md">English</a> · <b>简体中文</b> · <a href="LICENSE">MITNC-1.1</a></sub>
 </p>
 
 <h2 align="center">令有所达，事有所成</h2>
@@ -277,6 +277,8 @@ dwo session list
 
 ## 许可证
 
-DwoAgent 自有的 Rust 后端和 Flutter 客户端代码采用 [MIT 许可证](LICENSE)，允许商用、修改和再分发。分发软件副本或其实质性部分时，请保留版权和许可声明。
+DwoAgent 自有的 Rust 后端和 Flutter 客户端代码采用 [MITNC-1.1（MIT + No Capture）](LICENSE) 源码可用许可证。第 2 条规定了哪些主体被排除在授权范围之外。其余用户可按许可条款使用、修改、再分发和商用，包括销售软件。
+
+分发副本或代码的实质性部分时，请保留完整许可证、版权声明、SPDX 标识和相关署名。[v1.0.20 源码快照](https://github.com/Slipstream-Max/DwoAgent/blob/v1.0.20/LICENSE) 仍采用 MIT 许可证。
 
 第三方代码、提示词、字体和图片各自适用的许可与署名见[第三方声明](THIRD_PARTY_NOTICES.md)。

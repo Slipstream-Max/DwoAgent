@@ -89,4 +89,4 @@ flutter run -d windows   # 或 macos / linux
 
 完整文档目录见 [docs/README.md](docs/README.md)。
 
-[MIT](../LICENSE) · [第三方声明](../THIRD_PARTY_NOTICES.md)
+[MITNC-1.1](../LICENSE) · [第三方声明](../THIRD_PARTY_NOTICES.md)

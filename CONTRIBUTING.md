@@ -13,6 +13,7 @@ Start with the [build guide](BUILD.md). A fix can usually be tested without a li
 
 ## Before a pull request
 
+- Check that you can contribute your changes under [MITNC-1.1](LICENSE). Preserve the original terms and notices for third-party material.
 - Describe the user-visible behavior, include a small reproduction and list the checks you ran.
 - For a bug fix, add a regression test. For UI changes, review both light and dark appearances. Keep screenshots free of real accounts, directories and keys.
 - Keep Rust and Dart protocol changes compatible with older clients and document new fields.

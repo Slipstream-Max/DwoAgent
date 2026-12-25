@@ -128,4 +128,4 @@ cargo test --workspace
 
 Windows ARM64 请在 Visual Studio Developer PowerShell 中运行以上命令。
 
-[MIT](../LICENSE) · [第三方声明](../THIRD_PARTY_NOTICES.md)
+[MITNC-1.1](../LICENSE) · [第三方声明](../THIRD_PARTY_NOTICES.md)

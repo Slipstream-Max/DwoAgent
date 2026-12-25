@@ -99,6 +99,6 @@ Tests that validate packaged model presets, skill seeding and OpenUI examples ne
 
 ## Distributing a build
 
-Include the copyright and permission notices from [LICENSE](LICENSE) when shipping DwoAgent or a substantial portion of it. The MIT license covers DwoAgent’s own code.
+Before distributing a build, review the exclusions in section 2 of [MITNC-1.1](LICENSE). Include the complete license, copyright notice, SPDX identifier (`LicenseRef-MITNC-1.1`) and required attribution with any copy or substantial portion of DwoAgent’s original code. The license also applies to covered modifications you redistribute or sublicense.
 
 Keep the [third-party notices](THIRD_PARTY_NOTICES.md) and the relevant licenses with your build. For example, distributions that include the adapted Persistent instructions should include the [Apache License 2.0](backend/licenses/Apache-2.0.txt) and the OpenAI Codex attribution from the notices. Check the terms for any optional components you ship, including the connection helper.

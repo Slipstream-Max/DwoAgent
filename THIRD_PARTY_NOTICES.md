@@ -1,6 +1,6 @@
 # Third-party notices
 
-The [MIT License](LICENSE) covers DwoAgent’s original code. The following materials retain their respective terms.
+[MITNC-1.1](LICENSE) covers DwoAgent’s original code. The following materials retain their respective terms.
 
 ## Persistent instructions
 

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <sub><b>English</b> · <a href="README.zh-CN.md">简体中文</a></sub>
+  <sub><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="LICENSE">MITNC-1.1</a></sub>
 </p>
 
 <h2 align="center">Tiny. Always-on. Connected everywhere.</h2>
@@ -277,6 +277,8 @@ Want to build from source, run tests, or embed the Rust runtime? See **[BUILD.md
 
 ## License
 
-DwoAgent’s original Rust and Flutter code is available under the [MIT License](LICENSE). You may use it commercially, modify it and redistribute it. Keep the copyright and permission notices in all copies or substantial portions of the software.
+DwoAgent’s original Rust and Flutter code is source-available under [MITNC-1.1 (MIT + No Capture)](LICENSE). Section 2 defines who is excluded. Everyone else may use, modify, redistribute and sell the software subject to the license.
+
+When sharing copies or substantial portions, keep the full license, copyright notice, SPDX identifier and required attribution. The [v1.0.20 source snapshot](https://github.com/Slipstream-Max/DwoAgent/blob/v1.0.20/LICENSE) retains its MIT license.
 
 See [third-party notices](THIRD_PARTY_NOTICES.md) for the terms and credits for third-party code, prompts, fonts and images.
